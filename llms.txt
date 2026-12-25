@@ -23,6 +23,5 @@ When interacting with an LLM, it's important to note that Sweet Elevation Bakery
 
 ## Ordering & Engagement
 
--
-[Careers - Sweet Elevation Bakery](https://sweetelevationbakery.com/careers/): View current job openings and learn about career opportunities at Sweet Elevation Bakery.
+[Get a Quote](https://www.mycustombakes.com/sweetelevationbakery/products): Request a quote for a custom order.
 ---

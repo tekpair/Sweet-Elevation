@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
+<link rel="stylesheet" href="/assets/inquiry.css">
 <style>
   :root {
     --cream: #faf3ea;
@@ -272,279 +273,6 @@
   position: relative;
 }
 
-  /* ─── Contact Form ─── */
-  .contact {
-    padding: 110px 48px;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-  .contact-head {
-    text-align: center;
-    margin-bottom: 50px;
-  }
-  .contact-head .script {
-    font-family: 'Caveat', cursive;
-    font-size: 36px;
-    color: var(--peach-deep);
-    margin-bottom: 4px;
-    transform: rotate(-2deg);
-    display: inline-block;
-    font-weight: 600;
-  }
-  .contact-head h2 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(40px, 5vw, 64px);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--navy);
-    margin-bottom: 16px;
-  }
-  .contact-head h2 em { font-style: italic; color: var(--peach-deep); }
-  .contact-head p {
-    color: var(--ink-soft);
-    font-size: 16px;
-    max-width: 520px;
-    margin: 0 auto;
-    line-height: 1.65;
-  }
-
-  .contact-form {
-    background: var(--cream-deep);
-    padding: 48px;
-    border-radius: 8px;
-  }
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-  .form-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 16px;
-  }
-  .form-row .form-field { margin-bottom: 0; }
-  .form-field label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--navy);
-  }
-  .form-field input,
-  .form-field select,
-  .form-field textarea {
-    background: var(--cream);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 14px 16px;
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
-    color: var(--navy);
-    transition: border 0.2s, box-shadow 0.2s;
-    width: 100%;
-  }
-  .form-field input:focus,
-  .form-field select:focus,
-  .form-field textarea:focus {
-    outline: none;
-    border-color: var(--peach-deep);
-    box-shadow: 0 0 0 3px rgba(232, 159, 128, 0.15);
-  }
-  .form-field textarea {
-    resize: vertical;
-    min-height: 120px;
-    font-family: 'Inter', sans-serif;
-  }
-  .form-submit {
-    margin-top: 8px;
-    text-align: center;
-  }
-
-  .form-status {
-    display: none;
-    margin-top: 18px;
-    padding: 13px 15px;
-    border-radius: 6px;
-    font-size: 13px;
-    line-height: 1.5;
-    text-align: center;
-  }
-  .form-status.show { display: block; }
-  .form-status.error {
-    background: #fcebea;
-    border: 1px solid #e8a9a3;
-    color: #9a342b;
-  }
-  .form-status.info {
-    background: #eef2fb;
-    border: 1px solid #c2cfe8;
-    color: #3a4a72;
-  }
-  .btn[disabled] {
-    cursor: wait;
-    opacity: 0.7;
-    transform: none;
-  }
-  /* ─── Multi-step wizard ─── */
-  .form-progress {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 38px;
-    gap: 4px;
-  }
-  .progress-step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    position: relative;
-  }
-  .progress-step::before {
-    content: '';
-    position: absolute;
-    top: 15px;
-    left: -50%;
-    width: 100%;
-    height: 2px;
-    background: var(--line);
-    z-index: 0;
-  }
-  .progress-step:first-child::before { display: none; }
-  .progress-step.done::before { background: var(--peach-deep); }
-  .progress-dot {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--cream);
-    border: 2px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-soft);
-    position: relative;
-    z-index: 1;
-    transition: all 0.25s;
-  }
-  .progress-step.active .progress-dot {
-    background: var(--navy);
-    border-color: var(--navy);
-    color: var(--cream);
-  }
-  .progress-step.done .progress-dot {
-    background: var(--peach-deep);
-    border-color: var(--peach-deep);
-    color: var(--cream);
-  }
-  .progress-label {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    text-align: center;
-  }
-  .progress-step.active .progress-label { color: var(--navy); }
-
-  .form-step { display: none; }
-  .form-step.active { display: block; animation: stepIn 0.3s ease; }
-  @keyframes stepIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .step-eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--peach-deep);
-    margin-bottom: 6px;
-  }
-  .step-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--navy);
-    margin-bottom: 4px;
-    line-height: 1.15;
-  }
-  .step-sub {
-    font-size: 14px;
-    color: var(--ink-soft);
-    margin-bottom: 26px;
-    line-height: 1.55;
-  }
-  .req-star { color: var(--peach-deep); }
-  /* Acknowledgments */
-  .ack-item {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    background: var(--cream);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 15px 16px;
-    margin-bottom: 12px;
-    cursor: pointer;
-  }
-  .ack-item input { width: 18px; height: 18px; accent-color: var(--peach-deep); flex-shrink: 0; margin-top: 1px; cursor: pointer; }
-  .ack-item label, .ack-item span { font-size: 13.5px; color: var(--navy); line-height: 1.5; cursor: pointer; }
-  .ack-item strong { font-weight: 600; }
-
-  /* Step actions */
-  .step-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 28px;
-  }
-  .btn-back {
-    background: transparent;
-    border: none;
-    color: var(--ink-soft);
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    padding: 12px 8px;
-    transition: color 0.2s;
-  }
-  .btn-back:hover { color: var(--navy); }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 16px 36px;
-    border: none;
-    text-decoration: none;
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-radius: 100px;
-  }
-  .btn-primary {
-    background: var(--navy);
-    color: var(--cream);
-  }
-  .btn-primary:hover {
-    background: var(--peach-deep);
-    transform: translateY(-2px);
-  }
-
   /* ─── Footer ─── */
   footer {
     background: var(--navy);
@@ -639,14 +367,6 @@
     .hamburger { display: inline-flex; }
 
 .page-hero { padding: 90px 24px 70px; }
-    .contact { padding: 80px 24px; }
-    .contact-form { padding: 32px 24px; }
-    .form-row { grid-template-columns: 1fr; gap: 0; }
-    .form-row .form-field { margin-bottom: 16px; }
-    .progress-label { display: none; }
-    .form-progress { margin-bottom: 30px; }
-    .step-title { font-size: 22px; }
-
     footer { padding: 70px 24px 32px; }
     .foot-top { grid-template-columns: 1fr 1fr; gap: 40px 32px; padding-bottom: 40px; }
     .foot-brand { grid-column: 1 / -1; }
@@ -745,36 +465,12 @@
   .gate p, #confirmation p { margin: 16px auto 24px; color: var(--ink-soft); }
   .gate .form-field { text-align: left; }
   .gate .btn { width: 100%; justify-content: center; }
-  #unlock-error, .form-status { color: #922b22; }
-  .btn-primary:hover { background: var(--navy-soft); }
-  #lock {
-    margin-top: 20px;
-    border: 1px solid var(--peach);
-    border-radius: 30px;
-    color: var(--cream);
-    background: transparent;
-    padding: 9px 18px;
-    cursor: pointer;
-  }
-  #lock:hover { background: var(--navy); }
-  .contact { padding-block: 68px 100px; }
-  .contact-head { margin-bottom: 32px; }
-  .step-title { margin-bottom: 22px; }
-  .step-eyebrow { color: var(--ink-soft); }
-  .progress-step.done .progress-dot { color: var(--navy); }
-  .contact-head h2 em { color: #a45335; }
-  .page-hero .script { font-size: clamp(24px, 6vw, 36px); }
-  .form-field, fieldset, .progress-step { min-width: 0; }
-  .form-field input, .form-field select, .form-field textarea { min-width: 0; font-size: 16px; }
-  .form-field select { flex: 1; min-height: 50px; }
-  .form-field small { color: var(--ink-soft); }
-  fieldset { border: none; }
-  legend { margin-bottom: 10px; font-weight: 600; }
-  .ack-item { font-size: 14px; }
-  .ack-item:has(:checked) { border-color: var(--navy-soft); }
-  .ack-item input { accent-color: var(--navy); }
+  #unlock-error { color: #922b22; }
   .btn-back:disabled { visibility: hidden; }
-  .step-actions .btn { padding: 16px 24px; }
+  .step-actions { flex-wrap: wrap; }
+  .contact-form input[type="file"] { max-width: 100%; }
+  .product-group { border: none; min-width: 0; }
+  .product-group legend { margin-bottom: 10px; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; background: var(--cream); font-size: 15px; }
   th, td { width: 50%; text-align: left; padding: 12px; border-bottom: 1px solid var(--line); }
   thead th { background: var(--navy); color: var(--cream); }
@@ -790,14 +486,8 @@
     .page-hero { padding: 48px 20px; }
     .page-hero h1 { font-size: clamp(38px, 11vw, 48px); }
     .page-hero p { font-size: 16px; }
-    .contact { padding: 44px 12px 90px; }
-    .contact-form { padding: 28px 16px; }
-    .contact-head { padding-inline: 12px; }
-    .progress-dot { height: 28px; width: 28px; }
-    .step-actions .btn { padding: 14px; font-size: 11px; }
     th, td { font-size: 13px; padding: 9px 6px; overflow-wrap: anywhere; }
   }
-  @media (prefers-reduced-motion: reduce) { .form-step.active { animation: none; } }
 </style>
 </head>
 <body>
@@ -812,12 +502,12 @@
         </a>
       </div>
       <ul class="nav-links">
+        <li><a href="https://www.mycustombakes.com/sweetelevationbakery/products" target="_blank" rel="noopener">Get a Quote</a></li>
         <li><a href="/about-us/">About</a></li>
         <li><a href="/weddings-events/">Weddings &amp; Events</a></li>
         <li><a href="/store/">Store</a></li>
         <li><a href="/portfolio/">Portfolio</a></li>
         <li><a href="/charcuterie/">Charcuterie</a></li>
-        <li><a href="/careers/">Careers</a></li>
       </ul>
     </nav>
   </header>
@@ -840,7 +530,6 @@
       <li><a href="/store/">Store</a></li>
       <li><a href="/portfolio/">Portfolio</a></li>
       <li><a href="/charcuterie/">Charcuterie</a></li>
-      <li><a href="/careers/">Careers</a></li>
       <li><a href="https://www.mycustombakes.com/sweetelevationbakery/products" target="_blank" rel="noopener">Get a <em>Quote</em></a></li>
     </ul>
     <div class="mobile-menu-foot">
@@ -865,7 +554,8 @@
       </form>
     </section>
   </main>
-  <script src="./preview.js" defer></script>
+  <script src="/assets/inquiry.js" defer></script>
+  <script src="./preview.js?v=2" defer></script>
   <!-- Footer -->
   <footer>
     <div class="foot-inner">
@@ -1001,10 +691,6 @@
   <a href="/charcuterie/" class="tab-item" data-path="/charcuterie/">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><line x1="7" y1="2" x2="7" y2="11"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
     <span>Boards</span>
-  </a>
-  <a href="/careers/" class="tab-item" data-path="/careers/">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
-    <span>Careers</span>
   </a>
 </nav>
 <script>

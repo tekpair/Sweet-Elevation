@@ -43,7 +43,6 @@
       unlock.textContent = 'Unlock page';
     }
 
-    document.getElementById('lock').addEventListener('click', () => location.reload());
     window.addEventListener('pagehide', () => main.replaceChildren(), {once: true});
     window.addEventListener('pageshow', event => {
       if (event.persisted) location.reload();
@@ -55,6 +54,15 @@
 
   function initApplication() {
     const form = document.getElementById('application');
+    initInquiryControls(form);
+    form.addEventListener('change', event => {
+      const field = event.target;
+      field.setCustomValidity('');
+      const card = field.closest('.check-card');
+      if (card) card.classList.toggle('is-checked', field.checked);
+      const display = field.parentElement.querySelector('.select-display, .date-display');
+      if (display) display.removeAttribute('aria-invalid');
+    });
     const steps = [...form.querySelectorAll('.form-step')];
     const progress = form.querySelector('.form-progress');
     const back = document.getElementById('back');
@@ -90,7 +98,7 @@
         else marker.removeAttribute('aria-current');
       });
       back.disabled = index === 0;
-      advance.textContent = index === last ? 'Submit application' : 'Continue';
+      advance.textContent = index === last ? 'Submit application' : 'Continue →';
       status.className = 'form-status';
       status.textContent = '';
       if (focus) {
@@ -129,7 +137,15 @@
         const invalid = validate(steps[i]);
         if (invalid) {
           if (current !== i) show(i);
-          invalid.reportValidity();
+          const display = invalid.parentElement.querySelector('.select-display, .date-display');
+          if (display) {
+            display.classList.add('invalid');
+            display.setAttribute('aria-invalid', 'true');
+            display.focus();
+            display.scrollIntoView({block:'center'});
+          } else {
+            invalid.reportValidity();
+          }
           return;
         }
       }
