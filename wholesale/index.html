@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="strict-origin">
+<title>Private preview | Sweet Elevation Bakery</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1f2950">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #faf3ea;
+    --cream-deep: #f4ead9;
+    --navy: #1f2950;
+    --navy-soft: #3d4670;
+    --peach: #f4c4ad;
+    --peach-deep: #e89f80;
+    --ink-soft: #5a5b73;
+    --line: #e8dfd0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--navy);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ─── Navigation ─── */
+  header {
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--line);
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 48px 18px;
+    max-width: 1600px;
+    margin: 0 auto;
+    gap: 14px;
+  }
+  .logo-slot a { display: block; line-height: 0; }
+  .logo-slot img {
+    height: 78px;
+    width: auto;
+    max-width: 260px;
+    object-fit: contain;
+    display: block;
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a:hover { color: var(--peach-deep); }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 1.5px;
+    background: var(--peach-deep);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 80%; }
+  .nav-links a.active { color: var(--peach-deep); }
+  .nav-links a.active::after { width: 80%; }
+
+  /* ─── Hamburger Button ─── */
+  .hamburger {
+    display: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    position: fixed;
+    right: 20px;
+    top: 24px;
+    z-index: 200;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+  }
+  .hamburger-icon {
+    position: relative;
+    width: 22px;
+    height: 16px;
+  }
+  .hamburger-icon span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    border-radius: 100px;
+    transition: all 0.3s ease;
+  }
+  .hamburger-icon span:nth-child(1) { top: 0; }
+  .hamburger-icon span:nth-child(2) { top: 7px; }
+  .hamburger-icon span:nth-child(3) { top: 14px; }
+  .hamburger.active .hamburger-icon span:nth-child(1) {
+    top: 7px;
+    transform: rotate(45deg);
+    background: var(--cream);
+  }
+  .hamburger.active .hamburger-icon span:nth-child(2) { opacity: 0; }
+  .hamburger.active .hamburger-icon span:nth-child(3) {
+    top: 7px;
+    transform: rotate(-45deg);
+    background: var(--cream);
+  }
+
+  /* ─── Mobile Menu Overlay ─── */
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--navy);
+    z-index: 101;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  .mobile-menu.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mobile-menu ul { list-style: none; text-align: center; display: flex; flex-direction: column; gap: 22px; padding-bottom: 90px; }
+  .mobile-menu a {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    position: relative;
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: color 0.2s, opacity 0.5s ease, transform 0.5s ease;
+  }
+  .mobile-menu.active a {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .mobile-menu.active li:nth-child(1) a { transition-delay: 0.08s; }
+  .mobile-menu.active li:nth-child(2) a { transition-delay: 0.13s; }
+  .mobile-menu.active li:nth-child(3) a { transition-delay: 0.18s; }
+  .mobile-menu.active li:nth-child(4) a { transition-delay: 0.23s; }
+  .mobile-menu.active li:nth-child(5) a { transition-delay: 0.28s; }
+  .mobile-menu.active li:nth-child(6) a { transition-delay: 0.33s; }
+  .mobile-menu.active li:nth-child(7) a { transition-delay: 0.38s; }
+  .mobile-menu a:hover { color: var(--peach); }
+  .mobile-menu a em {
+    font-style: italic;
+    color: var(--peach);
+  }
+  .mobile-menu-foot {
+    position: absolute;
+    bottom: 40px;
+    text-align: center;
+    color: rgba(250, 243, 234, 0.5);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+  .mobile-menu-foot a {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--peach);
+    font-weight: 500;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  body.menu-open { overflow: hidden; }
+
+/* ─── Page Hero (with banner) ─── */
+.page-hero {
+  position: relative;
+  text-align: center;
+  padding: 72px 48px;
+  max-width: none;
+  margin: 0;
+  width: 100%;
+  background-image: url('/assets/assortedsweets.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  isolation: isolate;
+}
+.page-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(31, 41, 80, 0.70) 0%,
+    rgba(31, 41, 80, 0.82) 100%
+  );
+  z-index: -1;
+}
+.page-hero .script {
+  font-family: 'Caveat', cursive;
+  font-size: 36px;
+  color: var(--peach);
+  margin-bottom: 4px;
+  transform: rotate(-2deg);
+  display: inline-block;
+  font-weight: 600;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.page-hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(48px, 6.5vw, 92px);
+  line-height: 1.0;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+  color: var(--cream);
+  margin-bottom: 24px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+.page-hero h1 em {
+  font-style: italic;
+  color: var(--peach);
+}
+.page-hero p {
+  font-size: 18px;
+  color: rgba(250, 243, 234, 0.92);
+  max-width: 620px;
+  margin: 0 auto;
+  line-height: 1.7;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+
+  /* ─── Contact Form ─── */
+  .contact {
+    padding: 110px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .contact-head {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+  .contact-head .script {
+    font-family: 'Caveat', cursive;
+    font-size: 36px;
+    color: var(--peach-deep);
+    margin-bottom: 4px;
+    transform: rotate(-2deg);
+    display: inline-block;
+    font-weight: 600;
+  }
+  .contact-head h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    margin-bottom: 16px;
+  }
+  .contact-head h2 em { font-style: italic; color: var(--peach-deep); }
+  .contact-head p {
+    color: var(--ink-soft);
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  .contact-form {
+    background: var(--cream-deep);
+    padding: 48px;
+    border-radius: 8px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .form-row .form-field { margin-bottom: 0; }
+  .form-field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--navy);
+    transition: border 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--peach-deep);
+    box-shadow: 0 0 0 3px rgba(232, 159, 128, 0.15);
+  }
+  .form-field textarea {
+    resize: vertical;
+    min-height: 120px;
+    font-family: 'Inter', sans-serif;
+  }
+  .form-submit {
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .form-status {
+    display: none;
+    margin-top: 18px;
+    padding: 13px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .form-status.show { display: block; }
+  .form-status.error {
+    background: #fcebea;
+    border: 1px solid #e8a9a3;
+    color: #9a342b;
+  }
+  .form-status.info {
+    background: #eef2fb;
+    border: 1px solid #c2cfe8;
+    color: #3a4a72;
+  }
+  .btn[disabled] {
+    cursor: wait;
+    opacity: 0.7;
+    transform: none;
+  }
+  /* ─── Multi-step wizard ─── */
+  .form-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 38px;
+    gap: 4px;
+  }
+  .progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    position: relative;
+  }
+  .progress-step::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    z-index: 0;
+  }
+  .progress-step:first-child::before { display: none; }
+  .progress-step.done::before { background: var(--peach-deep); }
+  .progress-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    position: relative;
+    z-index: 1;
+    transition: all 0.25s;
+  }
+  .progress-step.active .progress-dot {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--cream);
+  }
+  .progress-step.done .progress-dot {
+    background: var(--peach-deep);
+    border-color: var(--peach-deep);
+    color: var(--cream);
+  }
+  .progress-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .progress-step.active .progress-label { color: var(--navy); }
+
+  .form-step { display: none; }
+  .form-step.active { display: block; animation: stepIn 0.3s ease; }
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .step-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--peach-deep);
+    margin-bottom: 6px;
+  }
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--navy);
+    margin-bottom: 4px;
+    line-height: 1.15;
+  }
+  .step-sub {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+    line-height: 1.55;
+  }
+  .req-star { color: var(--peach-deep); }
+  /* Acknowledgments */
+  .ack-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .ack-item input { width: 18px; height: 18px; accent-color: var(--peach-deep); flex-shrink: 0; margin-top: 1px; cursor: pointer; }
+  .ack-item label, .ack-item span { font-size: 13.5px; color: var(--navy); line-height: 1.5; cursor: pointer; }
+  .ack-item strong { font-weight: 600; }
+
+  /* Step actions */
+  .step-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn-back {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    padding: 12px 8px;
+    transition: color 0.2s;
+  }
+  .btn-back:hover { color: var(--navy); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 36px;
+    border: none;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 100px;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: var(--cream);
+  }
+  .btn-primary:hover {
+    background: var(--peach-deep);
+    transform: translateY(-2px);
+  }
+
+  /* ─── Footer ─── */
+  footer {
+    background: var(--navy);
+    color: var(--cream);
+    padding: 90px 48px 36px;
+  }
+  .foot-inner { max-width: 1400px; margin: 0 auto; }
+  .foot-top {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 64px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid rgba(250, 243, 234, 0.1);
+    margin-bottom: 36px;
+  }
+  .foot-brand .foot-logo {
+    background: var(--cream);
+    padding: 16px 20px;
+    border-radius: 8px;
+    width: fit-content;
+    margin-bottom: 24px;
+  }
+  .foot-brand .foot-logo img {
+    height: 64px;
+    width: auto;
+    max-width: 200px;
+    display: block;
+  }
+  .foot-tagline {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--peach);
+    max-width: 280px;
+    margin-bottom: 24px;
+  }
+  .foot-contact {
+    font-size: 14px;
+    color: rgba(250, 243, 234, 0.65);
+    line-height: 1.8;
+  }
+  .foot-contact a {
+    color: rgba(250, 243, 234, 0.85);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .foot-contact a:hover { color: var(--peach); }
+  .foot-col h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: var(--peach);
+    font-weight: 400;
+  }
+  .foot-col ul { list-style: none; }
+  .foot-col li { margin-bottom: 12px; }
+  .foot-col a {
+    color: rgba(250, 243, 234, 0.65);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .foot-col a:hover { color: var(--peach); }
+  .foot-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(250, 243, 234, 0.5);
+    letter-spacing: 0.04em;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .tekpair-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--peach);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+  .tekpair-credit:hover { opacity: 0.75; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 900px) {
+    nav { padding: 18px 20px 16px; gap: 12px; }
+    .logo-slot img { height: 60px; }
+    header nav .nav-links { display: none; }
+    .hamburger { display: inline-flex; }
+
+.page-hero { padding: 90px 24px 70px; }
+    .contact { padding: 80px 24px; }
+    .contact-form { padding: 32px 24px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .form-row .form-field { margin-bottom: 16px; }
+    .progress-label { display: none; }
+    .form-progress { margin-bottom: 30px; }
+    .step-title { font-size: 22px; }
+
+    footer { padding: 70px 24px 32px; }
+    .foot-top { grid-template-columns: 1fr 1fr; gap: 40px 32px; padding-bottom: 40px; }
+    .foot-brand { grid-column: 1 / -1; }
+    .foot-bottom { justify-content: center; flex-direction: column; gap: 14px; text-align: center; }
+  }
+
+  @media (max-width: 500px) {
+    .foot-top { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* ─── Bottom Tab Bar ─── */
+  .bottom-tab-bar { display: none; }
+  @media (max-width: 900px) {
+    .hamburger { display: none !important; }
+    .bottom-tab-bar {
+      /* Reset inherited nav{} styles */
+      flex-direction: row;
+      align-items: stretch;
+      padding: 0;
+      margin: 0;
+      max-width: none;
+      gap: 0;
+      /* Tab bar styles */
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--cream);
+      border-top: 1px solid var(--line);
+      z-index: 200;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 10px rgba(31, 41, 80, 0.07);
+      /* Force GPU compositing layer — prevents iOS Safari repaint-on-scroll */
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.28s ease;
+    }
+    /* Hide the tab bar while the user is typing in a form field */
+    body.tabbar-typing .bottom-tab-bar { transform: translateY(125%); }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 1px 8px;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-size: 7.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      min-width: 0;
+      line-height: 1;
+    }
+    .tab-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .tab-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 8px; }
+    .tab-item.active { color: var(--peach-deep); }
+    .tab-item:active { opacity: 0.7; }
+    .tab-quote { flex: 1.5; }
+    .tab-quote .tab-icon-wrap {
+      background: var(--navy);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .tab-quote svg { width: 15px; height: 15px; color: var(--cream); }
+    .tab-quote:hover .tab-icon-wrap,
+    .tab-quote.active .tab-icon-wrap { background: var(--peach-deep); }
+    .tab-quote span { color: var(--navy); font-weight: 600; font-size: 8px; }
+    .tab-quote.active span { color: var(--peach-deep); }
+    body { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
+  }
+
+
+  [hidden] { display: none !important; }
+  html { scroll-behavior: auto; scroll-padding-top: 220px; }
+  .gate {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: clamp(50px, 9vh, 110px) 24px;
+  }
+  .gate form { width: min(100%, 420px); min-width: 0; }
+  .gate h1, #confirmation h2 { font: 400 clamp(36px,5vw,52px)/1.1 'DM Serif Display', Georgia, serif; }
+  .gate p, #confirmation p { margin: 16px auto 24px; color: var(--ink-soft); }
+  .gate .form-field { text-align: left; }
+  .gate .btn { width: 100%; justify-content: center; }
+  #unlock-error, .form-status { color: #922b22; }
+  .btn-primary:hover { background: var(--navy-soft); }
+  #lock {
+    margin-top: 20px;
+    border: 1px solid var(--peach);
+    border-radius: 30px;
+    color: var(--cream);
+    background: transparent;
+    padding: 9px 18px;
+    cursor: pointer;
+  }
+  #lock:hover { background: var(--navy); }
+  .contact { padding-block: 68px 100px; }
+  .contact-head { margin-bottom: 32px; }
+  .step-title { margin-bottom: 22px; }
+  .step-eyebrow { color: var(--ink-soft); }
+  .progress-step.done .progress-dot { color: var(--navy); }
+  .contact-head h2 em { color: #a45335; }
+  .page-hero .script { font-size: clamp(24px, 6vw, 36px); }
+  .form-field, fieldset, .progress-step { min-width: 0; }
+  .form-field input, .form-field select, .form-field textarea { min-width: 0; font-size: 16px; }
+  .form-field select { flex: 1; min-height: 50px; }
+  .form-field small { color: var(--ink-soft); }
+  fieldset { border: none; }
+  legend { margin-bottom: 10px; font-weight: 600; }
+  .ack-item { font-size: 14px; }
+  .ack-item:has(:checked) { border-color: var(--navy-soft); }
+  .ack-item input { accent-color: var(--navy); }
+  .btn-back:disabled { visibility: hidden; }
+  .step-actions .btn { padding: 16px 24px; }
+  table { width: 100%; border-collapse: collapse; background: var(--cream); font-size: 15px; }
+  th, td { width: 50%; text-align: left; padding: 12px; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--navy); color: var(--cream); }
+  th { font-weight: 600; }
+  #agreement { margin: 24px 0; font-size: 15px; }
+  #agreement h4 { font: 400 24px/1.2 'DM Serif Display', Georgia, serif; }
+  #agreement p { margin-top: 14px; }
+  #signature { font: 600 24px/1 'Caveat', cursive; }
+  #signature::placeholder { font: 15px Inter, sans-serif; }
+  #confirmation { text-align: center; margin: 20px auto; max-width: 580px; }
+  @media (max-width: 900px) {
+    html { scroll-padding-top: 155px; }
+    .page-hero { padding: 48px 20px; }
+    .page-hero h1 { font-size: clamp(38px, 11vw, 48px); }
+    .page-hero p { font-size: 16px; }
+    .contact { padding: 44px 12px 90px; }
+    .contact-form { padding: 28px 16px; }
+    .contact-head { padding-inline: 12px; }
+    .progress-dot { height: 28px; width: 28px; }
+    .step-actions .btn { padding: 14px; font-size: 11px; }
+    th, td { font-size: 13px; padding: 9px 6px; overflow-wrap: anywhere; }
+  }
+  @media (prefers-reduced-motion: reduce) { .form-step.active { animation: none; } }
+</style>
+</head>
+<body>
+
+       <!-- Navigation -->
+  <header>
+    <script src="/assets/holiday-notice.js" defer></script>
+    <nav aria-label="Main navigation">
+      <div class="logo-slot">
+        <a href="/" aria-label="Sweet Elevation Bakery — Home">
+          <img src="/assets/logo.png" alt="Sweet Elevation Bakery">
+        </a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="/about-us/">About</a></li>
+        <li><a href="/weddings-events/">Weddings &amp; Events</a></li>
+        <li><a href="/store/">Store</a></li>
+        <li><a href="/portfolio/">Portfolio</a></li>
+        <li><a href="/charcuterie/">Charcuterie</a></li>
+        <li><a href="/careers/">Careers</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hamburger button -->
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+    <span class="hamburger-icon">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/about-us/">About</a></li>
+      <li><a href="/weddings-events/">Weddings &amp; <em>Events</em></a></li>
+      <li><a href="/store/">Store</a></li>
+      <li><a href="/portfolio/">Portfolio</a></li>
+      <li><a href="/charcuterie/">Charcuterie</a></li>
+      <li><a href="/careers/">Careers</a></li>
+      <li><a href="https://www.mycustombakes.com/sweetelevationbakery/products" target="_blank" rel="noopener">Get a <em>Quote</em></a></li>
+    </ul>
+    <div class="mobile-menu-foot">
+      <div>356 Troy Schenectady Rd, Latham NY</div>
+      <a href="tel:+15188180010">(518) 818-0010</a>
+    </div>
+  </div>
+
+  <main>
+
+    <section class="gate">
+      <form id="unlock" autocomplete="off">
+        <h1>Private preview</h1>
+        <p>Enter the password to view this page.</p>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary" type="submit">Unlock page</button>
+        <p id="unlock-error" role="alert"></p>
+        <noscript>Please enable JavaScript to unlock this page.</noscript>
+      </form>
+    </section>
+  </main>
+  <script src="./preview.js" defer></script>
+  <!-- Footer -->
+  <footer>
+    <div class="foot-inner">
+
+      <div class="foot-top">
+        <div class="foot-brand">
+          <div class="foot-logo">
+            <img src="/assets/logo.png" alt="Sweet Elevation Bakery">
+          </div>
+          <p class="foot-tagline">Real ingredients, made fresh in Latham, NY.</p>
+          <div class="foot-contact">
+            <a href="https://maps.google.com/?q=356+Troy+Schenectady+Rd+Latham+NY+12110" target="_blank" rel="noopener">356 Troy Schenectady Rd, Latham, NY 12110</a><br>
+            <a href="tel:+15188180010">(518) 818-0010</a><br>
+            Tue – Sat
+          </div>
+        </div>
+
+        <div class="foot-col">
+          <h4>Order</h4>
+          <ul>
+            <li><a href="https://www.mycustombakes.com/sweetelevationbakery/products" target="_blank" rel="noopener">Custom Quotes</a></li>
+            <li><a href="/presales/">Pre-Sales</a></li>
+            <li><a href="https://www.doordash.com/store/36335671" target="_blank" rel="noopener">DoorDash Delivery</a></li>
+            <li><a href="/weddings-events/">Weddings &amp; Events</a></li>
+            <li><a href="/charcuterie/">Charcuterie</a></li>
+          </ul>
+        </div>
+
+        <div class="foot-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/portfolio/">Portfolio</a></li>
+          </ul>
+        </div>
+
+        <div class="foot-col">
+          <h4>About</h4>
+          <ul>
+            <li><a href="/about-us/">Our Story</a></li>
+            <li><a href="tel:+15188180010">Contact</a></li>
+            <li><a href="https://www.facebook.com/sweetelevationbakery" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a href="https://www.instagram.com/sweetelevationbakery" target="_blank" rel="noopener">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot-bottom">
+        <div class="copyright">© 2026 Sweet Elevation Bakery</div>
+        <div>
+          Website by
+          <a href="https://tekpair.com/webdesign" target="_blank" rel="noopener" class="tekpair-credit" aria-label="Tekpair">
+            <span>Tekpair</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+  <!-- Hamburger menu script -->
+  <script>
+    (function() {
+      const hamburger = document.getElementById('hamburger');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const body = document.body;
+
+      if (!hamburger || !mobileMenu) return;
+
+      function openMenu() {
+        hamburger.classList.add('active');
+        mobileMenu.classList.add('active');
+        body.classList.add('menu-open');
+        hamburger.setAttribute('aria-expanded', 'true');
+        hamburger.setAttribute('aria-label', 'Close menu');
+      }
+
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        mobileMenu.classList.remove('active');
+        body.classList.remove('menu-open');
+        hamburger.setAttribute('aria-expanded', 'false');
+        hamburger.setAttribute('aria-label', 'Open menu');
+      }
+
+      hamburger.addEventListener('click', function() {
+        if (mobileMenu.classList.contains('active')) {
+          closeMenu();
+        } else {
+          openMenu();
+        }
+      });
+
+      mobileMenu.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+          closeMenu();
+        }
+      });
+
+      window.addEventListener('resize', function() {
+        if (window.innerWidth > 900 && mobileMenu.classList.contains('active')) {
+          closeMenu();
+        }
+      });
+    })();
+  </script>
+
+<nav class="bottom-tab-bar" aria-label="Mobile navigation">
+  <a href="/about-us/" class="tab-item" data-path="/about-us/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    <span>About</span>
+  </a>
+  <a href="/weddings-events/" class="tab-item" data-path="/weddings-events/">
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2C12 7 7 12 2 12C7 12 12 17 12 22C12 17 17 12 22 12C17 12 12 7 12 2Z"/></svg>
+    <span>Weddings</span>
+  </a>
+  <a href="/store/" class="tab-item" data-path="/store/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <span>Store</span>
+  </a>
+  <a href="https://www.mycustombakes.com/sweetelevationbakery/products" class="tab-item tab-quote" target="_blank" rel="noopener" aria-label="Get a custom quote">
+    <div class="tab-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8H4v8"/><path d="M4 13v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M12 9V5"/><path d="M12 3a1.5 1.5 0 0 1 1.5 1.5c0 .83-1.5 2.5-1.5 2.5s-1.5-1.67-1.5-2.5A1.5 1.5 0 0 1 12 3z" fill="currentColor"/></svg>
+    </div>
+    <span>Quote</span>
+  </a>
+  <a href="/portfolio/" class="tab-item" data-path="/portfolio/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Portfolio</span>
+  </a>
+  <a href="/charcuterie/" class="tab-item" data-path="/charcuterie/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><line x1="7" y1="2" x2="7" y2="11"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+    <span>Boards</span>
+  </a>
+  <a href="/careers/" class="tab-item" data-path="/careers/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+    <span>Careers</span>
+  </a>
+</nav>
+<script>
+(function() {
+  var p = window.location.pathname.replace(/\/$/, '') || '/';
+  document.querySelectorAll('.tab-item[data-path]').forEach(function(el) {
+    var dp = el.getAttribute('data-path').replace(/\/$/, '') || '/';
+    if (dp === '/' ? (p === '/' || p === '') : (p === dp || p.startsWith(dp + '/'))) {
+      el.classList.add('active');
+    }
+  });
+})();
+</script>
+
+<!-- Hide bottom tab bar while typing in a form field -->
+<script>
+(function() {
+  var typing = 'input, textarea, select';
+  function isField(el) { return el && el.matches && el.matches(typing); }
+  document.addEventListener('focusin', function(e) {
+    if (isField(e.target)) document.body.classList.add('tabbar-typing');
+  });
+  document.addEventListener('focusout', function(e) {
+    if (!isField(e.target)) return;
+    setTimeout(function() {
+      if (!isField(document.activeElement)) document.body.classList.remove('tabbar-typing');
+    }, 120);
+  });
+})();
+</script>
+</body>
+</html>
