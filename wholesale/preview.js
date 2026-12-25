@@ -69,6 +69,19 @@
     const advance = document.getElementById('advance');
     const status = form.querySelector('.form-status');
     const certificate = document.getElementById('certificate');
+    const fileName = document.getElementById('file-name');
+    const removeFile = document.getElementById('remove-file');
+    certificate.addEventListener('change', () => {
+      const file = certificate.files[0];
+      fileName.textContent = file ? file.name : 'No file selected';
+      fileName.classList.toggle('has-file', !!file);
+      removeFile.hidden = !file;
+    });
+    removeFile.addEventListener('click', () => {
+      certificate.value = '';
+      certificate.dispatchEvent(new Event('change', {bubbles:true}));
+      certificate.focus();
+    });
     const signature = document.getElementById('signature');
     const representative = document.getElementById('representative');
     const last = steps.length - 1;
@@ -173,7 +186,6 @@
         }
         form.reset();
         form.hidden = true;
-        main.querySelector('.contact-head').hidden = true;
         const confirmation = document.getElementById('confirmation');
         confirmation.hidden = false;
         confirmation.querySelector('h2').focus({preventScroll:true});
