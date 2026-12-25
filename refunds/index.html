@@ -67,7 +67,7 @@
   }
   .logo-slot a { display: block; line-height: 0; }
   .logo-slot img { height: 78px; width: auto; max-width: 260px; object-fit: contain; display: block; }
-  .nav-links { display: flex; gap: 32px; list-style: none; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .nav-links { display: flex; gap: clamp(16px, 10vw - 74px, 32px); list-style: none; align-items: center; justify-content: center; flex-wrap: wrap; }
   .nav-links a {
     text-decoration: none; color: var(--navy);
     font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
@@ -359,7 +359,7 @@
     .tab-item:active { opacity: 0.7; }
     .tab-quote { flex: 1.5; }
     @media (max-width: 440px) {
-      .bottom-tab-bar { display: grid; grid-template-columns: 1fr 1.3fr .95fr 1fr 1.13fr .84fr 1.28fr; }
+      .bottom-tab-bar { display: grid; grid-template-columns: 1fr 1.3fr .95fr 1fr 1.13fr 1.28fr .84fr; }
       .tab-item span { letter-spacing: 0; font-size: clamp(7px, 2.1vw, 8px); }
     }
     .tab-quote .tab-icon-wrap {
@@ -399,6 +399,7 @@
         <li><a href="/weddings-events/">Weddings &amp; Events</a></li>
         <li><a href="/store/">Store</a></li>
         <li><a href="/portfolio/">Portfolio</a></li>
+        <li><a href="/wholesale/">Wholesale</a></li>
         <li><a href="/charcuterie/">Charcuterie</a></li>
       </ul>
     </nav>
@@ -519,6 +520,7 @@
             <li><a href="/presales/">Pre-Sales</a></li>
             <li><a href="https://www.doordash.com/store/36335671" target="_blank" rel="noopener">DoorDash Delivery</a></li>
             <li><a href="/weddings-events/">Weddings &amp; Events</a></li>
+            <li><a href="/wholesale/">Wholesale</a></li>
             <li><a href="/charcuterie/">Charcuterie</a></li>
           </ul>
         </div>
@@ -611,16 +613,16 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
     <span>Portfolio</span>
   </a>
-  <a href="/charcuterie/" class="tab-item" data-path="/charcuterie/">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><line x1="7" y1="2" x2="7" y2="11"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
-    <span>Boards</span>
-  </a>
   <a href="/wholesale/" class="tab-item" data-path="/wholesale/">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0Z"/>
       <path d="M7 9l1-6m4 6V3m5 6-1-6M4 12v9h16v-9m-10 9v-6h4v6"/>
     </svg>
     <span>Wholesale</span>
+  </a>
+  <a href="/charcuterie/" class="tab-item" data-path="/charcuterie/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><line x1="7" y1="2" x2="7" y2="11"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+    <span>Boards</span>
   </a>
 </nav>
 <script>

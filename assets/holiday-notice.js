@@ -1,3 +1,36 @@
+// Shared header script. Keep navigation independent of the seasonal notice below.
+// The home page still uses the earlier header, footer and tab order.
+(() => {
+  const tabs = document.querySelector('.bottom-tab-bar');
+  const wholesale = tabs?.querySelector('[data-path="/wholesale/"]');
+  const boards = tabs?.querySelector('[data-path="/charcuterie/"]');
+  if (!wholesale || !boards || boards.nextElementSibling !== wholesale) return;
+
+  tabs.insertBefore(wholesale, boards);
+  for (const container of ['header .nav-links', 'footer']) {
+    const section = document.querySelector(container);
+    const target = section?.querySelector('a[href="/charcuterie/"]')?.closest('li');
+    if (!target || section.querySelector('a[href="/wholesale/"]')) continue;
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '/wholesale/';
+    link.textContent = 'Wholesale';
+    item.append(link);
+    target.before(item);
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    @media (min-width: 901px) {
+      header .nav-links { gap: clamp(16px, 10vw - 74px, 32px); }
+    }
+    @media (max-width: 440px) {
+      .bottom-tab-bar { grid-template-columns: 1fr 1.3fr .95fr 1fr 1.13fr 1.28fr .84fr; }
+    }
+  `;
+  document.head.append(style);
+})();
+
 (() => {
   // One-time closure. Midnight in Latham, NY (EST).
   const end = Date.parse('2026-12-26T00:00:00-05:00');
