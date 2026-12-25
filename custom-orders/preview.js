@@ -27,7 +27,7 @@
     unlock.textContent = 'Unlocking…';
     error.textContent = '';
     try {
-      const response = await fetch('./catalog.bin', {cache: 'no-store'});
+      const response = await fetch('/custom-orders/catalog.bin', {cache: 'no-store'});
       if (!response.ok || !window.crypto?.subtle) throw new Error();
       const bytes = await response.arrayBuffer();
       main.innerHTML = await openPreview(bytes, password.value);
@@ -47,13 +47,210 @@
     window.addEventListener('pageshow', event => {
       if (event.persisted) location.reload();
     });
-    main.querySelector('h1').focus({preventScroll: true});
-    window.scrollTo(0, 0);
-    initCatalog();
+    initPages();
   });
 
+  function initPages() {
+    const catalog = main.querySelector('#catalog-view');
+    const product = main.querySelector('#cake-view');
+    const dialog = main.querySelector('#cake-dialog');
+    let catalogScroll = 0;
+    history.scrollRestoration = 'manual';
+
+    function showPage() {
+      const onCake = location.pathname.startsWith('/custom-orders/custom-cakes/');
+      if (dialog.open) dialog.close();
+      catalog.hidden = onCake;
+      product.hidden = !onCake;
+      const view = onCake ? product : catalog;
+      document.title = (onCake ? 'Custom Cakes' : 'Custom Orders') + ' | Sweet Elevation Bakery';
+      view.querySelector('h1').focus({preventScroll:true});
+      window.scrollTo(0, onCake ? 0 : catalogScroll);
+    }
+
+    main.addEventListener('click', event => {
+      const link = event.target.closest('a[data-route]');
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!catalog.hidden) catalogScroll = window.scrollY;
+      history.pushState(null, '', link.href);
+      showPage();
+    });
+    window.addEventListener('popstate', showPage);
+    showPage();
+    initCatalog();
+    initQuote(dialog);
+  }
+
+  function initQuote(dialog) {
+    const get = id => document.getElementById(id);
+    const form = get('quote-form');
+    const body = form.querySelector('.quote-body');
+    const submit = get('submit-quote');
+    const error = get('quote-error');
+    const success = get('quote-success');
+    const files = get('inspiration');
+    const date = get('date');
+    const time = get('time');
+    const dietary = Array.from(form.querySelectorAll('[name="Dietary"]'));
+    const [none, gluten, vegan] = dietary;
+    let submitting = false;
+
+    function localTime() {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit',
+        hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+      }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map(({type,value}) => [type,value]));
+      return {day:[values.year,values.month,values.day].join('-'), clock:values.hour + ':' + values.minute};
+    }
+
+    function fulfillment() {
+      const mode = form.elements.Fulfillment.value;
+      get('schedule').hidden = !mode;
+      date.disabled = time.disabled = !mode;
+      date.min = localTime().day;
+      for (const field of [date,time]) {
+        field.name = mode + ' ' + field.type;
+        get(field.id + '-label').textContent = field.name;
+      }
+    }
+
+    function filling() {
+      const single = Boolean(form.querySelector('[data-unfilled]:checked'));
+      const automatic = get('no-filling').querySelector('input');
+      get('fillings').hidden = single;
+      get('no-filling').hidden = !single;
+      get('fillings').querySelectorAll('input').forEach(input => { input.disabled = single; });
+      automatic.disabled = !single;
+      automatic.checked = single;
+    }
+
+    function updateFiles() {
+      const photos = Array.from(files.files);
+      get('photo-names').textContent = photos.map(file => file.name).join(', ') || 'No files selected';
+      get('remove-photos').hidden = !photos.length;
+      const invalid = photos.length > 10 || photos.reduce((n,file) => n + file.size, 0) > 25000000 ||
+        photos.some(file => !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name));
+      files.setCustomValidity(invalid ? 'Choose up to 10 JPG, PNG, WebP or HEIC images totaling 25 MB or less.' : '');
+      if (invalid) error.textContent = files.validationMessage;
+    }
+
+    get('remove-photos').addEventListener('click', () => {
+      files.value = '';
+      error.textContent = '';
+      updateFiles();
+      files.focus();
+    });
+
+    form.addEventListener('input', event => {
+      error.textContent = '';
+      event.target.setCustomValidity('');
+      event.target.removeAttribute('aria-invalid');
+    });
+    form.addEventListener('change', event => {
+      const field = event.target;
+      if (field.name === 'Fulfillment') fulfillment();
+      if (field.name === 'Size') filling();
+      if (field === files) updateFiles();
+      if (field.name === 'Dietary') {
+        if (field === none && none.checked) dietary.slice(1).forEach(box => { box.checked = false; });
+        if (field !== none && field.checked) none.checked = false;
+        if (gluten.checked && vegan.checked) {
+          field.checked = false;
+          error.textContent = 'Please choose either gluten-friendly or vegan-friendly for this cake.';
+        }
+        none.setCustomValidity('');
+      }
+    });
+
+    function validate() {
+      const now = localTime();
+      date.min = now.day;
+      time.setCustomValidity(date.value === now.day && time.value && time.value <= now.clock
+        ? 'Please choose a future time in New York.' : '');
+      const phone = get('phone');
+      phone.setCustomValidity(phone.value && phone.value.replace(/\D/g,'').length < 10
+        ? 'Enter your phone number with the area code.' : '');
+      for (const field of form.querySelectorAll('textarea, #customer')) {
+        field.setCustomValidity(field.value.trim() ? '' : 'Please complete this field.');
+      }
+      none.setCustomValidity(dietary.some(box => box.checked) ? '' : 'Choose a dietary option or Not Applicable.');
+      updateFiles();
+      const invalid = form.querySelector(':invalid:not(fieldset)');
+      if (!invalid) return true;
+      const group = invalid.closest('fieldset');
+      const label = group?.querySelector('legend') || invalid.labels?.[0];
+      const name = label?.textContent.replace('*','').trim();
+      error.textContent = invalid.id === 'accept' ? 'Please read and accept the quote terms before submitting.' :
+        (name ? name + ' — ' : '') + invalid.validationMessage;
+      invalid.setAttribute('aria-invalid', 'true');
+      invalid.focus({preventScroll:true});
+      (group?.querySelector('legend') || invalid).scrollIntoView({block:'center'});
+      return false;
+    }
+
+    get('get-quote').addEventListener('click', () => {
+      date.min = localTime().day;
+      dialog.showModal();
+    });
+    get('close-quote').addEventListener('click', () => dialog.close());
+    get('quote-done').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      if (!success.hidden) {
+        success.hidden = true;
+        form.hidden = false;
+        body.scrollTop = 0;
+      }
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submitting || !validate()) return;
+      const data = new FormData(form);
+      data.set('Dietary', data.getAll('Dietary').join(', '));
+      data.set('Acknowledgment', get('quote-terms').innerText);
+      // Distinct field names let every image reach the same multipart submission.
+      data.delete(files.name);
+      Array.from(files.files).forEach((file,index) => data.append('Inspiration ' + (index+1),file));
+      error.textContent = '';
+      submitting = true;
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      body.inert = true;
+      try {
+        const response = await fetch(form.action, {
+          method:'POST', body:data, headers:{Accept:'application/json'}
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok === false || result.errors?.length || result.error) {
+          error.textContent = result.errors?.map(item => item.message).filter(Boolean).join(' ') ||
+            'We couldn’t send your request. Please review the form and try again.';
+          if (files.files.length) error.textContent += ' If the upload failed, remove the photos and try again.';
+          return;
+        }
+        form.reset();
+        fulfillment();
+        filling();
+        updateFiles();
+        form.hidden = true;
+        success.hidden = false;
+        if (!dialog.open && !get('cake-view').hidden) dialog.showModal();
+        success.querySelector('h3').focus({preventScroll:true});
+      } catch {
+        error.textContent = 'We couldn’t confirm your request. Please check your connection and try again.';
+      } finally {
+        body.inert = false;
+        submitting = false;
+        submit.disabled = false;
+        submit.textContent = 'Submit Quote';
+      }
+    });
+  }
+
+
   function initCatalog() {
-    document.title = 'Custom Orders | Sweet Elevation Bakery';
     const find = selector => main.querySelector(selector);
     const check = find('#check');
     const note = find('#check-note');
@@ -66,11 +263,9 @@
     const track = find('.track');
     const previous = find('#previous');
     const next = find('#next');
-    const motion = find('#motion');
     const announcement = find('#announcement');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const count = track.children.length;
-    let paused = reduced.matches;
     let visible = false;
     let hovering = false;
     let moving = false;
@@ -86,16 +281,8 @@
 
     function schedule() {
       clearTimeout(timer);
-      if (paused || !visible || document.hidden || hovering || moving || touch || viewport.matches(':focus-within')) return;
+      if (reduced.matches || !visible || document.hidden || hovering || moving || touch || viewport.matches(':focus-within')) return;
       timer = setTimeout(() => rotate(1, false), 6500);
-    }
-
-    function setPaused(value) {
-      paused = value;
-      motion.classList.toggle('paused', paused);
-      motion.querySelector('span').textContent = paused ? 'Play' : 'Pause';
-      motion.setAttribute('aria-label', paused ? 'Play popular treats slideshow' : 'Pause popular treats slideshow');
-      schedule();
     }
 
     async function rotate(direction, manual = true) {
@@ -128,13 +315,13 @@
 
     previous.addEventListener('click', () => rotate(-1));
     next.addEventListener('click', () => rotate(1));
-    motion.addEventListener('click', () => setPaused(!paused));
-    reduced.addEventListener('change', () => setPaused(reduced.matches));
+    reduced.addEventListener('change', schedule);
     viewport.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') { hovering = true; schedule(); }
     });
     viewport.addEventListener('pointerleave', () => { hovering = false; schedule(); });
-    viewport.addEventListener('focusin', () => setPaused(true));
+    viewport.addEventListener('focusin', schedule);
+    viewport.addEventListener('focusout', () => queueMicrotask(schedule));
     document.addEventListener('visibilitychange', schedule);
     new IntersectionObserver(entries => {
       visible = entries[0].isIntersecting;
@@ -160,6 +347,6 @@
     }, {passive:false});
 
     updateCards();
-    setPaused(paused);
+    schedule();
   }
 })();
