@@ -24,14 +24,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Store | Sweet Elevation Bakery — Latham, NY</title>
-<meta name="description" content="Digital baking guides, signature recipes, and baking memberships from Sweet Elevation Bakery in Latham, NY.">
+<meta name="description" content="Visit the Sweet Elevation Bakery online store for current availability in Latham, NY.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Sweet Elevation Bakery">
 <link rel="canonical" href="https://sweetelevationbakery.com/store/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sweet Elevation Bakery">
 <meta property="og:title" content="Store | Sweet Elevation Bakery">
-<meta property="og:description" content="Bake at home guides, recipes, and more from Sweet Elevation Bakery.">
+<meta property="og:description" content="Visit the Sweet Elevation Bakery online store for current availability in Latham, NY.">
 <meta property="og:url" content="https://sweetelevationbakery.com/store/">
 <meta property="og:image" content="https://sweetelevationbakery.com/og-image.jpg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -174,163 +174,22 @@
   }
   body.menu-open { overflow: hidden; }
 
-/* ─── Page Hero (catalog header) ─── */
-.page-hero {
-  position: relative;
-  text-align: center;
-  padding: 72px 48px 56px;
-  background: var(--cream-deep);
-  border-bottom: 1px solid var(--line);
-}
-.page-hero .script {
-  font-family: 'Caveat', cursive;
-  font-size: 32px;
-  color: var(--peach-deep);
-  transform: rotate(-2deg);
-  display: inline-block;
-  font-weight: 600;
-  margin-bottom: 2px;
-}
-.page-hero h1 {
-  font-family: 'DM Serif Display', serif;
-  font-size: clamp(46px, 6vw, 84px);
-  line-height: 1.0;
-  letter-spacing: -0.025em;
-  font-weight: 400;
-  color: var(--navy);
-  margin-bottom: 16px;
-}
-.page-hero h1 em {
-  font-style: italic;
-  color: var(--peach-deep);
-}
-.page-hero p {
-  font-size: 16px;
-  color: var(--ink-soft);
-  max-width: 560px;
-  margin: 0 auto;
-  line-height: 1.7;
-}
-  /* ─── Featured Product Spotlight ─── */
-  .featured-wrap { max-width: 1300px; margin: 30px auto 0; padding: 0 48px; }
-  .featured-card {
-    display: flex;
-    background: var(--cream-deep);
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    transition: box-shadow 0.3s ease;
+  .empty-store:not([hidden]) {
+    text-align: center;
+    padding: clamp(64px, 10vh, 120px) 22px;
+    min-height: 50vh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
   }
-  .featured-card:hover {
-    box-shadow: 0 12px 36px rgba(31, 41, 80, 0.08);
+  .empty-store svg { width: 136px; margin-bottom: 20px; }
+  .empty-store h1 {
+    font: 400 clamp(32px, 4vw, 52px)/1.1 'DM Serif Display', Georgia, serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  .featured-img {
-    flex: 0 0 44%;
-    max-width: 44%;
-    position: relative;
-    overflow: hidden;
-    background: var(--peach);
-  }
-  .featured-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
-  }
-  .featured-card:hover .featured-img img {
-    transform: scale(1.03);
-  }
-  .featured-badge {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--navy);
-    color: var(--cream);
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    padding: 6px 13px;
-    border-radius: 100px;
-    z-index: 1;
-  }
-  .featured-badge svg {
-    width: 11px;
-    height: 11px;
-    color: var(--peach);
-  }
-  .featured-body {
-    flex: 1;
-    padding: 36px 36px 32px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .featured-tag {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--peach-deep);
-    margin-bottom: 10px;
-  }
-  .featured-body h3 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 32px;
-    font-weight: 400;
-    color: var(--navy);
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    margin-bottom: 12px;
-  }
-  .featured-body h3 em {
-    font-style: italic;
-    color: var(--peach-deep);
-  }
-  .featured-body > p {
-    font-size: 14px;
-    color: var(--ink-soft);
-    line-height: 1.65;
-    margin-bottom: 22px;
-    max-width: 380px;
-  }
-  .featured-price {
-    font-family: 'DM Serif Display', serif;
-    font-size: 22px;
-    color: var(--navy);
-    letter-spacing: -0.01em;
-    margin-bottom: 20px;
-  }
-  .featured-price span {
-    font-family: 'Inter', sans-serif;
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--ink-soft);
-    letter-spacing: 0;
-    margin-left: 4px;
-  }
-  .featured-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--navy);
-    color: var(--cream);
-    padding: 14px 28px;
-    border-radius: 100px;
-    text-decoration: none;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    transition: all 0.25s ease;
-    align-self: flex-start;
-  }
-  .featured-cta:hover { background: var(--peach-deep); }
-  .featured-cta svg { width: 12px; height: 12px; }
+  .empty-store p { color: var(--ink-soft); margin-top: 16px; text-wrap: balance; }
+
   /* ─── eGift Card Banner ─── */
   .gift-banner-wrap {
     max-width: 1300px;
@@ -815,14 +674,6 @@
     header nav .nav-links { display: none; }
     .hamburger { display: inline-flex; }
 
-.page-hero { padding: 90px 24px 70px; }
-    .featured-wrap { padding: 0 24px; margin-top: 24px; }
-    .featured-card { flex-direction: column; }
-    .featured-img { flex: none; max-width: 100%; aspect-ratio: 4/3; }
-    .featured-body { padding: 28px 24px 30px; }
-    .featured-body h3 { font-size: 28px; }
-    .featured-price { font-size: 20px; }
-
     .utility-row-wrap { padding: 0 24px; margin-top: 14px; }
     .utility-row { grid-template-columns: 1fr; gap: 12px; }
 
@@ -931,6 +782,7 @@
 
      <!-- Navigation -->
   <header>
+    <script src="/assets/holiday-notice.js" defer></script>
     <nav aria-label="Main navigation">
       <div class="logo-slot">
         <a href="/" aria-label="Sweet Elevation Bakery — Home">
@@ -976,7 +828,24 @@
   </div>
 
   <main>
-<!-- Utility Cards: Track Order + Gift Card -->
+    <section class="empty-store" id="empty-store">
+      <svg viewBox="0 0 144 108" fill="none" aria-hidden="true">
+        <circle cx="72" cy="54" r="51" fill="var(--cream-deep)"/>
+        <g stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M65 25Q72 13 79 25L108 75Q114 86 101 86H43Q30 86 36 75Z" fill="var(--peach)" stroke="none" transform="translate(3 4)"/>
+          <path d="M65 25Q72 13 79 25L108 75Q114 86 101 86H43Q30 86 36 75Z" fill="var(--cream)"/>
+          <path d="M72 43V60" stroke-width="4"/>
+          <circle cx="72" cy="71" r="2.6" fill="currentColor" stroke="none"/>
+          <path d="M30 32l-8-8m14 3-2-9m-9 21-10-2m103 32 9-5m-8 12 10 2" stroke="var(--peach-deep)"/>
+        </g>
+        <path d="M111 13q1 11 10 12-9 1-10 12-1-11-10-12 9-1 10-12M19 63q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8" fill="var(--peach-deep)"/>
+      </svg>
+      <h1>No items available right now</h1>
+      <p>Please check back later to see what’s available to order.</p>
+    </section>
+
+    <!-- Remove hidden to restore the order tracker and gift cards. -->
+    <div id="store-utilities" hidden>
     <div class="utility-row-wrap">
       <div class="utility-row">
 
@@ -1068,12 +937,13 @@
       </div>
     </div>
 
-    <!-- Catalog Toolbar (Filters + Search) -->
+    </div>
+
+    <div id="store-catalog" hidden>
     <div class="catalog-toolbar-wrap">
       <div class="catalog-toolbar">
 <div class="filter-pills" id="filter-pills">
           <button class="filter-pill active" data-filter="all">All</button>
-          <button class="filter-pill" data-filter="digital">Bake at Home</button>
         </div>
         <div class="search-wrap">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1086,12 +956,11 @@
     </div>
     <div class="results-count" id="results-count"></div>
 
-    <!-- Catalog Grid (rendered by JS from products array) -->
-<!-- Catalog Grid (rendered by JS from products array) -->
     <section class="catalog">
       <div class="catalog-grid" id="catalog-grid"></div>
     </section>
 
+    </div>
   </main>
 
   <!-- Footer -->
@@ -1102,7 +971,7 @@
           <div class="foot-logo">
             <img src="/assets/logo.png" alt="Sweet Elevation Bakery">
           </div>
-          <p class="foot-tagline">Real recipes, real ingredients, made fresh in Latham, NY.</p>
+          <p class="foot-tagline">Real ingredients, made fresh in Latham, NY.</p>
           <div class="foot-contact">
             <a href="https://maps.google.com/?q=356+Troy+Schenectady+Rd+Latham+NY+12110" target="_blank" rel="noopener">356 Troy Schenectady Rd, Latham, NY 12110</a><br>
             <a href="tel:+15188180010">(518) 818-0010</a><br>
@@ -1120,10 +989,8 @@
           </ul>
         </div>
         <div class="foot-col">
-          <h4>Learn</h4>
+          <h4>Explore</h4>
           <ul>
-            <li><a href="/store/bake-at-home/">Bake at Home</a></li>
-            <li><a href="/store/">Recipes</a></li>
             <li><a href="/portfolio/">Portfolio</a></li>
           </ul>
         </div>
@@ -1132,7 +999,6 @@
           <ul>
             <li><a href="/about-us/">Our Story</a></li>
             <li><a href="tel:+15188180010">Contact</a></li>
-            <li><a href="/feedback/">Feedback Center</a></li>
             <li><a href="https://www.facebook.com/sweetelevationbakery" target="_blank" rel="noopener">Facebook</a></li>
             <li><a href="https://www.instagram.com/sweetelevationbakery" target="_blank" rel="noopener">Instagram</a></li>
           </ul>
@@ -1205,20 +1071,7 @@
        PRODUCT CATALOG DATA
        ==================================================== -->
   <script>
-const products = [
-      {
-        slug: 'bake-at-home',
-        name: 'Bake at Home',
-        category: 'digital',
-        categoryLabel: 'Digital',
-        description: "Recipes, video tutorials, digital guides, and one-time baking content you can enjoy from your own kitchen.",
-        price: '6+',
-        status: 'Available',
-        url: '/store/bake-at-home/',
-        image: null,
-        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>`
-      }
-    ];
+    const products = [];
 
     const grid = document.getElementById('catalog-grid');
     const filterPills = document.querySelectorAll('.filter-pill');
@@ -1292,7 +1145,11 @@ return `
       renderProducts();
     });
 
-renderProducts();
+    if (products.length) {
+      document.getElementById('empty-store').hidden = true;
+      document.getElementById('store-catalog').hidden = false;
+      renderProducts();
+    }
   </script>
 
   <!-- Gift Card Modal Toggle -->

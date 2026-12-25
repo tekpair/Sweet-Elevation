@@ -1044,82 +1044,13 @@ body.menu-open {
   }
 
 
-  /* ─── Thanksgiving pre-sale announcement ─── */
-  .presale-announcement {
-    background: var(--navy);
-    color: var(--cream);
-    overflow: hidden;
-    width: 100%;
-    border-bottom: 1px solid rgba(250, 243, 234, 0.16);
-  }
-  .presale-announcement-link {
-    display: flex;
-    align-items: center;
-    min-height: 42px;
-    width: 100%;
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
-    cursor: pointer;
-  }
-  .presale-announcement-link:focus-visible {
-    outline: 3px solid var(--peach);
-    outline-offset: -3px;
-  }
-  .presale-announcement-track {
-    display: flex;
-    width: max-content;
-    flex-shrink: 0;
-    animation: thanksgiving-scroll 32s linear infinite;
-  }
-  .presale-announcement-copy {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-    flex-shrink: 0;
-    padding-right: 40px;
-    white-space: nowrap;
-    font-family: 'Inter', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .presale-announcement-copy .announcement-star,
-  .presale-announcement-copy .announcement-cta { color: var(--peach); }
-  .presale-announcement-link:hover .presale-announcement-track,
-  .presale-announcement-link:focus-visible .presale-announcement-track {
-    animation-play-state: paused;
-  }
-  @keyframes thanksgiving-scroll {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @media (max-width: 600px) {
-    .presale-announcement-link { min-height: 38px; }
-    .presale-announcement-copy { font-size: 10px; gap: 24px; padding-right: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .presale-announcement-track { animation: none; }
-  }
-
 </style>
 </head>
 <body>
 
   <!-- Navigation -->
 <header>
-  <!-- Thanksgiving announcement: replace /presales/ with the direct Thanksgiving ordering URL if desired. -->
-  <div class="presale-announcement">
-    <a class="presale-announcement-link" href="https://www.mycustombakes.com/sweetelevationbakery/presales/view/Thanksgiving%202026" aria-label="Thanksgiving pre-sale is now live. Shop the pre-sale.">
-      <span class="presale-announcement-track" aria-hidden="true">
-        <span class="presale-announcement-copy"><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span></span>
-        <span class="presale-announcement-copy"><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span><span class="announcement-star">✦</span><span>Thanksgiving Pre-Sale Is Now Live!</span><span class="announcement-cta">Shop the Pre-Sale →</span></span>
-      </span>
-    </a>
-  </div>
-
-
+    <script src="/assets/holiday-notice.js" defer></script>
   <nav aria-label="Main navigation">
     <div class="logo-slot">
       <a href="/" aria-label="Sweet Elevation Bakery — Home">
@@ -1479,7 +1410,7 @@ body.menu-open {
           <div class="foot-logo">
             <img src="assets/logo.png" alt="Sweet Elevation Bakery">
           </div>
-          <p class="foot-tagline">Real recipes, real ingredients, made fresh in Latham, NY.</p>
+          <p class="foot-tagline">Real ingredients, made fresh in Latham, NY.</p>
           <div class="foot-contact">
             <a href="https://maps.google.com/?q=356+Troy+Schenectady+Rd+Latham+NY+12110" target="_blank" rel="noopener">356 Troy Schenectady Rd, Latham, NY 12110</a><br>
             <a href="tel:+15188180010">(518) 818-0010</a><br>
@@ -1499,10 +1430,8 @@ body.menu-open {
         </div>
 
         <div class="foot-col">
-          <h4>Learn</h4>
+          <h4>Explore</h4>
           <ul>
-            <li><a href="/store/">Bake at Home</a></li>
-            <li><a href="/store/">Recipes</a></li>
             <li><a href="/portfolio/">Portfolio</a></li>
           </ul>
         </div>
@@ -1512,7 +1441,6 @@ body.menu-open {
           <ul>
             <li><a href="/about-us/">Our Story</a></li>
             <li><a href="tel:+15188180010">Contact</a></li>
-            <li><a href="/feedback/">Feedback Center</a></li>
             <li><a href="https://www.facebook.com/sweetelevationbakery" target="_blank" rel="noopener">Facebook</a></li>
             <li><a href="https://www.instagram.com/sweetelevationbakery" target="_blank" rel="noopener">Instagram</a></li>
           </ul>
