@@ -1,5 +1,5 @@
 // Initialize after the form is present (after unlocking for the private preview).
-function initInquiryControls(form) {
+function initInquiryControls(form, today = () => new Date()) {
   function bindLabel(input) {
     var label = input.labels[0];
     label.id = input.id + '-label';
@@ -141,7 +141,7 @@ function initInquiryControls(form) {
     popup.className = 'cal-popup';
     wrap.appendChild(popup);
 
-    var now = new Date();
+    var now = today();
     var viewYear = now.getFullYear();
     var viewMonth = now.getMonth();
     var selected = null;
@@ -199,8 +199,8 @@ function initInquiryControls(form) {
 
       var firstDay = new Date(viewYear, viewMonth, 1).getDay();
       var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      var today = new Date();
-      var todayY = today.getFullYear(), todayM = today.getMonth(), todayD = today.getDate();
+      var current = today();
+      var todayY = current.getFullYear(), todayM = current.getMonth(), todayD = current.getDate();
 
       for (var e = 0; e < firstDay; e++) {
         var empty = document.createElement('div');
@@ -258,7 +258,11 @@ function initInquiryControls(form) {
       var wasOpen = wrap.classList.contains('open');
       closeAllDates();
       if (!wasOpen) {
-        if (selected) { viewYear = selected.getFullYear(); viewMonth = selected.getMonth(); }
+        // Read the current input each time so a form reset also clears the calendar.
+        selected = inp.value ? new Date(inp.value + 'T00:00:00') : null;
+        var initial = selected || today();
+        viewYear = initial.getFullYear();
+        viewMonth = initial.getMonth();
         render();
         wrap.classList.add('open');
         display.setAttribute('aria-expanded', 'true');

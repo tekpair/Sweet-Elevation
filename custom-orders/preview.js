@@ -63,7 +63,7 @@
       catalog.hidden = onCake;
       product.hidden = !onCake;
       const view = onCake ? product : catalog;
-      document.title = (onCake ? 'Custom Cakes' : 'Custom Orders') + ' | Sweet Elevation Bakery';
+      document.title = (onCake ? 'Custom Cakes' : 'Get a Quote') + ' | Sweet Elevation Bakery';
       view.querySelector('h1').focus({preventScroll:true});
       window.scrollTo(0, onCake ? 0 : catalogScroll);
     }
@@ -93,6 +93,9 @@
     const files = get('inspiration');
     const date = get('date');
     const time = get('time');
+    const schedule = get('schedule');
+    const hour = get('hour'), minute = get('minute'), period = get('period');
+    const email = get('email'), phone = get('phone');
     const dietary = Array.from(form.querySelectorAll('[name="Dietary"]'));
     const [none, gluten, vegan] = dietary;
     let submitting = false;
@@ -106,16 +109,107 @@
       return {day:[values.year,values.month,values.day].join('-'), clock:values.hour + ':' + values.minute};
     }
 
+    // Use the same calendar and menus as Weddings & Events. Keep one time value
+    // for Formspree, with every minute available in the 12-hour controls.
+    for (let h = 1; h <= 12; h++) hour.add(new Option(String(h)));
+    for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, '0')));
+    initInquiryControls(schedule, () => new Date(localTime().day + 'T00:00:00'));
+    const dateDisplay = schedule.querySelector('.date-display');
+    dateDisplay.setAttribute('aria-required', 'true');
+
     function fulfillment() {
       const mode = form.elements.Fulfillment.value;
-      get('schedule').hidden = !mode;
-      date.disabled = time.disabled = !mode;
+      schedule.hidden = !mode;
+      for (const field of [date, time, hour, minute, period]) field.disabled = !mode;
       date.min = localTime().day;
-      for (const field of [date,time]) {
+      for (const field of [date, time]) {
         field.name = mode + ' ' + field.type;
-        get(field.id + '-label').textContent = field.name;
+        get(field.id + '-caption').textContent = field.name;
       }
     }
+
+    function syncTime() {
+      const h = Number(hour.value) % 12 + (period.value === 'PM' ? 12 : 0);
+      time.value = hour.value && minute.value && period.value
+        ? String(h).padStart(2, '0') + ':' + minute.value : '';
+    }
+
+    // The controls sit inside a scrolling dialog. Reveal the full open picker,
+    // and let Escape close that picker before closing the whole dialog.
+    schedule.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && event.target.closest('.open')) event.preventDefault();
+    }, true);
+    for (const display of schedule.querySelectorAll('.date-display, .select-display')) {
+      display.addEventListener('click', () => {
+        const wrap = display.parentElement;
+        if (!wrap.classList.contains('open')) return;
+        const popup = display.nextElementSibling;
+        const selected = popup.querySelector('.active');
+        if (selected) popup.scrollTop = selected.offsetTop - popup.clientHeight / 2;
+        const bottom = popup.getBoundingClientRect().bottom + 14;
+        const available = body.getBoundingClientRect().bottom;
+        if (bottom > available) {
+          body.scrollTop += Math.min(bottom - available,
+            display.getBoundingClientRect().top - body.getBoundingClientRect().top - 8);
+        }
+      });
+    }
+
+    function clearPickerErrors() {
+      for (const control of schedule.querySelectorAll('[aria-invalid]')) {
+        control.removeAttribute('aria-invalid');
+        control.classList.remove('invalid');
+      }
+      time.setCustomValidity('');
+    }
+
+    schedule.addEventListener('change', () => {
+      clearPickerErrors();
+      syncTime();
+      error.textContent = '';
+    });
+
+    function resetPickers() {
+      clearPickerErrors();
+      dateDisplay.textContent = 'Select a date…';
+      dateDisplay.classList.add('placeholder');
+      for (const select of [hour, minute, period]) {
+        const display = select.nextElementSibling;
+        display.textContent = select.options[0].textContent;
+        display.classList.add('placeholder');
+        for (const option of select.parentElement.querySelectorAll('.active')) {
+          option.classList.remove('active');
+          option.setAttribute('aria-selected', 'false');
+        }
+      }
+    }
+
+    function checkContact(field) {
+      const value = field.value.trim();
+      let message = '';
+      if (field === email) {
+        // The browser allows bare domains and consecutive dots in the local part.
+        const local = value.split('@')[0];
+        if (!value || email.validity.typeMismatch || local.length > 64 ||
+            /^\.|\.$|\.\./.test(local) || !/\.(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/i.test(value)) {
+          message = 'Enter a complete email address, such as name@example.com.';
+        }
+      } else {
+        // Accept common North American formats without silently dropping letters or extra digits.
+        const number = /^(?:\+?1[ .-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-]?[2-9]\d{2}[ .-]?\d{4}$/;
+        const digits = value.replace(/\D/g, '').slice(-10);
+        if (!number.test(value) || /^(\d)\1{9}$/.test(digits) || /^.11|^.{4}11/.test(digits)) {
+          message = 'Enter a 10-digit phone number with area code, such as (518) 555-0123.';
+        }
+      }
+      field.setCustomValidity(message);
+      field.classList.toggle('invalid', Boolean(message));
+      if (message) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      get(field.id + '-error').textContent = message;
+    }
+
+    for (const field of [email, phone]) field.addEventListener('blur', () => checkContact(field));
 
     function filling() {
       const single = Boolean(form.querySelector('[data-unfilled]:checked'));
@@ -148,6 +242,9 @@
       error.textContent = '';
       event.target.setCustomValidity('');
       event.target.removeAttribute('aria-invalid');
+      if (event.target.classList.contains('invalid') && (event.target === phone || event.target === email)) {
+        checkContact(event.target);
+      }
     });
     form.addEventListener('change', event => {
       const field = event.target;
@@ -170,9 +267,8 @@
       date.min = now.day;
       time.setCustomValidity(date.value === now.day && time.value && time.value <= now.clock
         ? 'Please choose a future time in New York.' : '');
-      const phone = get('phone');
-      phone.setCustomValidity(phone.value && phone.value.replace(/\D/g,'').length < 10
-        ? 'Enter your phone number with the area code.' : '');
+      checkContact(email);
+      checkContact(phone);
       for (const field of form.querySelectorAll('textarea, #customer')) {
         field.setCustomValidity(field.value.trim() ? '' : 'Please complete this field.');
       }
@@ -180,6 +276,17 @@
       updateFiles();
       const invalid = form.querySelector(':invalid:not(fieldset)');
       if (!invalid) return true;
+      if (schedule.contains(invalid)) {
+        const missing = [hour, minute, period].find(select => !select.value);
+        const display = invalid === date ? dateDisplay : (missing || hour).nextElementSibling;
+        display.classList.add('invalid');
+        display.setAttribute('aria-invalid', 'true');
+        error.textContent = invalid === date ? 'Please choose today or a future date.' :
+          (missing ? 'Please select the hour, minute and AM or PM.' : time.validationMessage);
+        display.focus({preventScroll:true});
+        display.scrollIntoView({block:'center'});
+        return false;
+      }
       const group = invalid.closest('fieldset');
       const label = group?.querySelector('legend') || invalid.labels?.[0];
       const name = label?.textContent.replace('*','').trim();
@@ -231,6 +338,7 @@
           return;
         }
         form.reset();
+        resetPickers();
         fulfillment();
         filling();
         updateFiles();
