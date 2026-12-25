@@ -376,6 +376,10 @@
     .tab-item.active { color: var(--peach-deep); }
     .tab-item:active { opacity: 0.7; }
     .tab-quote { flex: 1.5; }
+    @media (max-width: 440px) {
+      .bottom-tab-bar { display: grid; grid-template-columns: 1fr 1.3fr .95fr 1fr 1.13fr .84fr 1.28fr; }
+      .tab-item span { letter-spacing: 0; font-size: clamp(7px, 2.1vw, 8px); }
+    }
     .tab-quote .tab-icon-wrap {
       background: var(--navy);
       border-radius: 50%;
@@ -609,6 +613,13 @@
   <a href="/charcuterie/" class="tab-item" data-path="/charcuterie/">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><line x1="7" y1="2" x2="7" y2="11"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
     <span>Boards</span>
+  </a>
+  <a href="/wholesale/" class="tab-item" data-path="/wholesale/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0Z"/>
+      <path d="M7 9l1-6m4 6V3m5 6-1-6M4 12v9h16v-9m-10 9v-6h4v6"/>
+    </svg>
+    <span>Wholesale</span>
   </a>
 </nav>
 <script>
