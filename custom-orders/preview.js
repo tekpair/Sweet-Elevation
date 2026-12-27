@@ -61,6 +61,16 @@
     const dialog = main.querySelector('#cake-dialog');
     const terms = bakeryTerms.init(main.querySelector('#quote-form'));
     const setProduct = initQuote(dialog);
+    // Older browsers don't group native details elements by name.
+    if (!('name' in document.createElement('details'))) {
+      const panels = main.querySelectorAll('.cupcake-menu details');
+      for (const panel of panels) {
+        panel.addEventListener('toggle', () => {
+          if (!panel.open) return;
+          for (const other of panels) if (other !== panel) other.open = false;
+        });
+      }
+    }
     let catalogScroll = 0;
     history.scrollRestoration = 'manual';
 
