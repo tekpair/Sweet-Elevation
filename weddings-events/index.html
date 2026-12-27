@@ -1452,18 +1452,19 @@
               <input type="date" id="fulfill-date" name="Requested Pickup or Delivery Date" data-required>
             </div>
             <div class="form-field">
-              <label for="fulfill-time">Requested time or setup window <span class="req-star">*</span></label>
-              <input type="text" id="fulfill-time" name="Requested Delivery or Pickup Time" placeholder="e.g. 2–4 PM, or by 11 AM" data-required>
+              <label for="fulfill-time"><span id="fulfill-time-label">Requested time or setup window</span> <span class="req-star">*</span></label>
+              <input type="text" id="fulfill-time" aria-describedby="pickup-error" name="Requested Delivery or Pickup Time" placeholder="e.g. 2–4 PM, or by 11 AM" data-required>
             </div>
           </div>
 
-          <div class="form-warning info" id="warn-sunday" data-screen>
+          <div id="pickup-error" class="field-error" role="alert"></div>
+          <div class="form-warning info" id="warn-pickup" data-screen>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span><strong>That date is a Sunday — we're closed.</strong>Orders for Sunday events must be picked up during an available Saturday pickup window. We'll coordinate this with you.</span>
+            <span><strong>Pickup hours</strong><span id="pickup-hours"></span></span>
           </div>
           <div class="form-warning info" id="warn-delivery" data-screen>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            <span><strong>About delivery.</strong>Delivery availability and fees are based on distance, timing, staffing, and setup requirements. We'll confirm the fee before finalizing.</span>
+            <span><strong>About delivery.</strong>Delivery availability and fees are based on distance, timing, staffing, and setup requirements. We'll confirm the fee before finalizing. <span id="delivery-hours"></span></span>
           </div>
 
           <!-- Venue block (delivery/setup only) -->
@@ -1665,8 +1666,8 @@
     });
   </script>
 
-  <script src="/assets/inquiry.js"></script>
-  <script>initInquiryControls(document.getElementById('event-form'));</script>
+  <script src="/assets/bakery-hours.js?v=1"></script>
+  <script src="/assets/inquiry.js?v=3"></script>
 
   <!-- Multi-step event form -->
 <script>
@@ -1678,11 +1679,17 @@
     const progress = Array.from(form.querySelectorAll('.progress-step'));
     let current = 0;
 
-    // Min date = today on date pickers
-    const today = new Date();
-    const todayStr = today.getFullYear() + '-' +
-      String(today.getMonth() + 1).padStart(2, '0') + '-' +
-      String(today.getDate()).padStart(2, '0');
+    const fulfillment = form.querySelector('#fulfillment');
+    const fulfillDate = form.querySelector('#fulfill-date');
+    const fulfillTime = form.querySelector('#fulfill-time');
+    const pickupError = form.querySelector('#pickup-error');
+    const isPickup = () => fulfillment.value === 'Pickup';
+    form.querySelector('#pickup-hours').textContent = bakeryHours.pickupInfo;
+    form.querySelector('#delivery-hours').textContent = bakeryHours.deliveryInfo;
+    initInquiryControls(form, bakeryHours.today, (input, isoDate) =>
+      input !== fulfillDate || !isPickup() || !!bakeryHours.pickupWindow(isoDate));
+    const today = bakeryHours.today();
+    const todayStr = bakeryHours.now().day;
     form.querySelectorAll('input[type="date"]').forEach(function(d) { d.min = todayStr; });
 
     function showStep(i) {
@@ -1711,6 +1718,20 @@
     function validateStep(step) {
       clearErrors(step);
       let ok = true, firstBad = null;
+
+      // Recheck pickup at final submission, even when the fulfillment step is hidden.
+      if (step.contains(fulfillDate) && isPickup()) {
+        const hours = fulfillDate.value && bakeryHours.pickupWindow(fulfillDate.value);
+        const time = fulfillTime.value;
+        if (!hours || !/^\d{2}:\d{2}$/.test(time) || time < hours.start || time > hours.end) {
+          ok = false;
+          firstBad = hours ? fulfillTime : fulfillDate.nextElementSibling;
+          firstBad.classList.add('invalid');
+          pickupError.textContent = hours
+            ? 'Choose a pickup time from ' + formatTimeForSubmission(hours.start) + ' through ' + formatTimeForSubmission(hours.end) + '.'
+            : 'Choose an available pickup date during bakery hours.';
+        }
+      }
 
       // single required fields
       step.querySelectorAll('[data-required]').forEach(function(el) {
@@ -1923,8 +1944,30 @@ form.querySelectorAll('.btn-back').forEach(function(btn) {
     }
     orderChecks.forEach(function(cb) { cb.addEventListener('change', handleProductCheckboxChange); });
 
+    // Pickup has an exact local time. Delivery and setup can still request a window.
+    function syncPickup() {
+      const pickup = isPickup();
+      const type = pickup ? 'time' : 'text';
+      if (fulfillTime.type !== type) {
+        clearField(fulfillTime);
+        fulfillTime.type = type;
+        fulfillTime.required = pickup;
+        form.querySelector('#fulfill-time-label').textContent = pickup
+          ? 'Pickup time (Eastern)' : 'Requested time or setup window';
+      }
+      const hours = pickup && fulfillDate.value && bakeryHours.pickupWindow(fulfillDate.value);
+      if (pickup && fulfillDate.value && !hours) clearField(fulfillDate);
+      fulfillTime.min = hours ? hours.start : '';
+      fulfillTime.max = hours ? hours.end : '';
+      if (pickup && (!hours || !fulfillTime.validity.valid)) clearField(fulfillTime);
+      pickupError.textContent = '';
+    }
+    fulfillment.addEventListener('change', syncPickup);
+    fulfillDate.addEventListener('change', syncPickup);
+    fulfillTime.addEventListener('input', () => { pickupError.textContent = ''; });
+    syncPickup();
+
     // ── Conditional venue block (delivery/setup) ──
-    const fulfillment = form.querySelector('#fulfillment');
     const venueBlock = form.querySelector('[data-block="venue"]');
     const venueStatus = form.querySelector('#venue-status');
     const venueDetails = form.querySelector('#venue-details');
@@ -1982,7 +2025,6 @@ form.querySelectorAll('.btn-back').forEach(function(btn) {
     // ── Screening messages ──
     const eventDate = form.querySelector('#event-date');
     const eventType = form.querySelector('#event-type');
-    const fulfillDate = form.querySelector('#fulfill-date');
 
     function parseLocal(v) { return v ? new Date(v + 'T00:00:00') : null; }
     function daysUntil(d) {
@@ -2015,9 +2057,8 @@ form.querySelectorAll('.btn-back').forEach(function(btn) {
       show('warn-large', dUntil !== null && dUntil >= 0 && dUntil < 30 &&
         (isLargeEventType || !!dessertSelected));
 
-      const fd = parseLocal(fulfillDate && fulfillDate.value);
       const method = fulfillment ? fulfillment.value : '';
-      show('warn-sunday', !!fd && fd.getDay() === 0);
+      show('warn-pickup', isPickup());
       show('warn-delivery', method === 'Delivery' || method === 'Delivery + setup');
     }
 
@@ -2092,6 +2133,8 @@ function buildCleanFormData() {
     'Earliest Vendor Arrival Time',
     'Required Setup Completion Time'
   ]);
+
+  if (isPickup()) easternTimeFields.add(fulfillTime.name);
 
   raw.forEach(function(value, key) {
     if (value instanceof File) {

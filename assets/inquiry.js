@@ -1,5 +1,5 @@
 // Initialize after the form is present (after unlocking for the private preview).
-function initInquiryControls(form, today = () => new Date()) {
+function initInquiryControls(form, today = () => new Date(), allowDate = () => true) {
   function bindLabel(input) {
     var label = input.labels[0];
     label.id = input.id + '-label';
@@ -57,6 +57,7 @@ function initInquiryControls(form, today = () => new Date()) {
       item.textContent = opt.textContent;
       item.setAttribute('data-value', opt.value);
       item.addEventListener('click', function() {
+        if (sel.disabled || opt.disabled) return;
         sel.value = opt.value;
         display.textContent = opt.textContent;
         display.classList.remove('placeholder');
@@ -96,7 +97,8 @@ function initInquiryControls(form, today = () => new Date()) {
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         if (!wrap.classList.contains('open')) display.click();
-        var options = Array.from(list.children);
+        var options = Array.from(list.children).filter(item => !item.hidden && item.getAttribute('aria-disabled') !== 'true');
+        if (!options.length) return;
         var index = options.indexOf(e.target);
         var down = e.key === 'ArrowDown';
         if (index < 0) index = down ? 0 : options.length - 1;
@@ -215,7 +217,9 @@ function initInquiryControls(form, today = () => new Date()) {
 
         var cellDate = new Date(viewYear, viewMonth, d);
         var past = cellDate < new Date(todayY, todayM, todayD);
-        if (past) {
+        var iso = [viewYear, String(viewMonth + 1).padStart(2, '0'), String(d).padStart(2, '0')].join('-');
+        if (past || !allowDate(inp, iso)) {
+          cell.setAttribute('aria-disabled','true');
           cell.classList.add('disabled');
         } else {
           cell.tabIndex = 0;

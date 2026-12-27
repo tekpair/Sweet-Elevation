@@ -54,16 +54,18 @@
     const catalog = main.querySelector('#catalog-view');
     const product = main.querySelector('#cake-view');
     const dialog = main.querySelector('#cake-dialog');
+    const terms = main.querySelector('#terms-dialog');
     let catalogScroll = 0;
     history.scrollRestoration = 'manual';
 
     function showPage() {
       const onCake = location.pathname.startsWith('/custom-orders/custom-cakes/');
+      if (terms.open) terms.close();
       if (dialog.open) dialog.close();
       catalog.hidden = onCake;
       product.hidden = !onCake;
       const view = onCake ? product : catalog;
-      document.title = (onCake ? 'Custom Cakes' : 'Get a Quote') + ' | Sweet Elevation Bakery';
+      document.title = (onCake ? 'Custom Cakes' : 'Get a Quote') + ' | Sweet Elevation Bakery — Latham, NY';
       view.querySelector('h1').focus({preventScroll:true});
       window.scrollTo(0, onCake ? 0 : catalogScroll);
     }
@@ -80,13 +82,34 @@
     window.addEventListener('popstate', showPage);
     showPage();
     initCatalog();
-    initQuote(dialog);
+    initQuote(dialog, terms);
   }
 
-  function initQuote(dialog) {
+  function initQuote(dialog, terms) {
     const get = id => document.getElementById(id);
     const form = get('quote-form');
     const body = form.querySelector('.quote-body');
+    const orderTerms = terms.querySelector('.terms-copy');
+    const termsVersion = orderTerms.querySelector('time').dateTime;
+    get('open-terms').addEventListener('click', () => {
+      terms.showModal();
+      orderTerms.scrollTop = 0;
+    });
+    get('close-terms').addEventListener('click', () => terms.close());
+    get('back-to-quote').addEventListener('click', () => terms.close());
+    terms.addEventListener('close', () => {
+      if (dialog.open) get('open-terms').focus({preventScroll:true});
+    });
+    get('save-terms').addEventListener('click', () => {
+      const lines = Array.from(terms.querySelectorAll('.terms-bakery, h2, h3, h4, p, li'),
+        el => (el.tagName === 'LI' ? '• ' : '') + el.textContent);
+      const url = URL.createObjectURL(new Blob([lines.join('\n\n')], {type:'text/plain;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Sweet-Elevation-Bakery-Order-Terms-' + termsVersion + '.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
     const submit = get('submit-quote');
     const error = get('quote-error');
     const success = get('quote-success');
@@ -100,32 +123,99 @@
     const [none, gluten, vegan] = dietary;
     let submitting = false;
 
-    function localTime() {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit',
-        hour:'2-digit', minute:'2-digit', hourCycle:'h23'
-      }).formatToParts(new Date());
-      const values = Object.fromEntries(parts.map(({type,value}) => [type,value]));
-      return {day:[values.year,values.month,values.day].join('-'), clock:values.hour + ':' + values.minute};
-    }
-
-    // Use the same calendar and menus as Weddings & Events. Keep one time value
-    // for Formspree, with every minute available in the 12-hour controls.
+    const isPickup = () => form.elements.Fulfillment.value === 'Pickup';
+    const timeParts = [hour, minute, period];
     for (let h = 1; h <= 12; h++) hour.add(new Option(String(h)));
     for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, '0')));
-    initInquiryControls(schedule, () => new Date(localTime().day + 'T00:00:00'));
+    initInquiryControls(schedule, bakeryHours.today,
+      (_, day) => !isPickup() || Boolean(bakeryHours.pickupWindow(day)));
     const dateDisplay = schedule.querySelector('.date-display');
     dateDisplay.setAttribute('aria-required', 'true');
+
+    function setPart(select, value) {
+      select.value = value;
+      const display = select.nextElementSibling;
+      display.textContent = select.selectedOptions[0].textContent;
+      display.classList.toggle('placeholder', !value);
+      for (const item of display.nextElementSibling.children) {
+        const selected = item.dataset.value === value;
+        item.classList.toggle('active', selected);
+        item.setAttribute('aria-selected', String(selected));
+      }
+    }
+
+    function limitPart(select, enabled, allowed) {
+      const display = select.nextElementSibling;
+      const wrapper = select.parentElement;
+      select.disabled = !enabled;
+      wrapper.classList.toggle('is-disabled', !enabled);
+      display.setAttribute('aria-disabled', String(!enabled));
+      display.tabIndex = enabled ? 0 : -1;
+      const options = new Map(Array.from(select.options, option => [option.value, option]));
+      for (const item of display.nextElementSibling.children) {
+        const unavailable = !enabled || !allowed(item.dataset.value);
+        const option = options.get(item.dataset.value);
+        option.disabled = item.hidden = unavailable;
+        item.setAttribute('aria-disabled', String(unavailable));
+      }
+      if (select.value && (!enabled || !allowed(select.value))) setPart(select, '');
+    }
+
+    function refreshTimes() {
+      const pickup = isPickup();
+      const range = pickup && bakeryHours.pickupWindow(date.value);
+      if (pickup && date.value && !range) {
+        resetPickers();
+        get('schedule-notice').textContent = 'Please choose an available pickup date.';
+      }
+      // The store's pickup window is shorter than 12 hours, so each hour
+      // maps to one AM/PM value. List the available hours in time order.
+      const hours = new Map();
+      if (range) {
+        for (let h = Number(range.start.slice(0, 2)); h <= Number(range.end.slice(0, 2)); h++) {
+          hours.set(String(h % 12 || 12), String(h).padStart(2, '0'));
+        }
+      }
+      limitPart(hour, !pickup || !!range, h => !pickup || hours.has(h));
+      const list = get('hour-list');
+      const periodOf = h => +h >= 12 ? 'PM' : 'AM';
+      const items = Array.from(list.children);
+      for (const item of items) {
+        const h = item.dataset.value;
+        item.textContent = hours.has(h) ? h + ' ' + periodOf(hours.get(h)) : h;
+      }
+      const order = item => pickup ? Number(hours.get(item.dataset.value) || 24) : +item.dataset.value;
+      items.sort((a, b) => order(a) - order(b));
+      list.append(...items);
+      const selected = hours.get(hour.value);
+      limitPart(minute, !pickup || !!selected, m => {
+        const clock = selected + ':' + m;
+        return !pickup || (clock >= range.start && clock <= range.end);
+      });
+      limitPart(period, !pickup || !!selected, p => !pickup || p === periodOf(selected));
+      if (selected) setPart(period, periodOf(selected));
+      syncTime();
+    }
 
     function fulfillment() {
       const mode = form.elements.Fulfillment.value;
       schedule.hidden = !mode;
-      for (const field of [date, time, hour, minute, period]) field.disabled = !mode;
-      date.min = localTime().day;
+      date.disabled = time.disabled = !mode;
+      date.min = bakeryHours.now().day;
       for (const field of [date, time]) {
         field.name = mode + ' ' + field.type;
         get(field.id + '-caption').textContent = field.name;
       }
+      clearPickerErrors();
+      get('schedule-help').textContent = isPickup() ? bakeryHours.pickupInfo :
+        'All times are Eastern. ' + bakeryHours.deliveryInfo;
+      const notice = get('schedule-notice');
+      notice.textContent = '';
+      if (isPickup() && time.value && !bakeryHours.isOpen(date.value, time.value)) {
+        for (const part of timeParts) setPart(part, '');
+        notice.textContent = 'Please choose a time during pickup hours.';
+      }
+      if (mode) refreshTimes();
     }
 
     function syncTime() {
@@ -146,6 +236,7 @@
         const popup = display.nextElementSibling;
         const selected = popup.querySelector('.active');
         if (selected) popup.scrollTop = selected.offsetTop - popup.clientHeight / 2;
+        else popup.scrollTop = 0;
         const bottom = popup.getBoundingClientRect().bottom + 14;
         const available = body.getBoundingClientRect().bottom;
         if (bottom > available) {
@@ -160,28 +251,23 @@
         control.removeAttribute('aria-invalid');
         control.classList.remove('invalid');
       }
+      date.setCustomValidity('');
       time.setCustomValidity('');
     }
 
     schedule.addEventListener('change', () => {
       clearPickerErrors();
-      syncTime();
+      get('schedule-notice').textContent = '';
+      refreshTimes();
       error.textContent = '';
     });
 
     function resetPickers() {
       clearPickerErrors();
+      date.value = time.value = '';
       dateDisplay.textContent = 'Select a date…';
       dateDisplay.classList.add('placeholder');
-      for (const select of [hour, minute, period]) {
-        const display = select.nextElementSibling;
-        display.textContent = select.options[0].textContent;
-        display.classList.add('placeholder');
-        for (const option of select.parentElement.querySelectorAll('.active')) {
-          option.classList.remove('active');
-          option.setAttribute('aria-selected', 'false');
-        }
-      }
+      for (const part of timeParts) setPart(part, '');
     }
 
     function checkContact(field) {
@@ -263,10 +349,14 @@
     });
 
     function validate() {
-      const now = localTime();
+      const now = bakeryHours.now();
       date.min = now.day;
-      time.setCustomValidity(date.value === now.day && time.value && time.value <= now.clock
-        ? 'Please choose a future time in New York.' : '');
+      const range = isPickup() && bakeryHours.pickupWindow(date.value, now);
+      date.setCustomValidity(isPickup() && date.value && !range ? 'Please choose an available pickup date.' : '');
+      const past = date.value === now.day && time.value && time.value <= now.clock;
+      const outside = range && time.value && (time.value < range.start || time.value > range.end);
+      time.setCustomValidity(past ? 'Please choose a future time in New York.' :
+        outside ? 'Please choose a time within pickup hours.' : '');
       checkContact(email);
       checkContact(phone);
       for (const field of form.querySelectorAll('textarea, #customer')) {
@@ -281,8 +371,8 @@
         const display = invalid === date ? dateDisplay : (missing || hour).nextElementSibling;
         display.classList.add('invalid');
         display.setAttribute('aria-invalid', 'true');
-        error.textContent = invalid === date ? 'Please choose today or a future date.' :
-          (missing ? 'Please select the hour, minute and AM or PM.' : time.validationMessage);
+        error.textContent = invalid === date ? (isPickup() ? 'Please choose an available pickup date.' : 'Please choose today or a future date.') :
+          (missing ? (isPickup() ? 'Please choose a pickup hour and minute.' : 'Please select the hour, minute and AM or PM.') : time.validationMessage);
         display.focus({preventScroll:true});
         display.scrollIntoView({block:'center'});
         return false;
@@ -290,7 +380,8 @@
       const group = invalid.closest('fieldset');
       const label = group?.querySelector('legend') || invalid.labels?.[0];
       const name = label?.textContent.replace('*','').trim();
-      error.textContent = invalid.id === 'accept' ? 'Please read and accept the quote terms before submitting.' :
+      error.textContent = invalid.id === 'accept' ? 'Please confirm you understand the quote information.' :
+        invalid.id === 'accept-terms' ? 'Please read and agree to the order terms and conditions.' :
         (name ? name + ' — ' : '') + invalid.validationMessage;
       invalid.setAttribute('aria-invalid', 'true');
       invalid.focus({preventScroll:true});
@@ -299,7 +390,7 @@
     }
 
     get('get-quote').addEventListener('click', () => {
-      date.min = localTime().day;
+      date.min = bakeryHours.now().day;
       dialog.showModal();
     });
     get('close-quote').addEventListener('click', () => dialog.close());
@@ -316,8 +407,14 @@
       event.preventDefault();
       if (submitting || !validate()) return;
       const data = new FormData(form);
+      if (!isPickup() && !bakeryHours.isOpen(date.value, time.value)) {
+        data.set('Delivery review', 'Outside store hours — management approval required');
+      }
       data.set('Dietary', data.getAll('Dietary').join(', '));
       data.set('Acknowledgment', get('quote-terms').innerText);
+      data.set('Order terms effective date', termsVersion);
+      data.set('Order terms agreement', get('terms-consent').textContent.replace('*', '').trim());
+      data.set('Acceptance submitted at (UTC)', new Date().toISOString());
       // Distinct field names let every image reach the same multipart submission.
       data.delete(files.name);
       Array.from(files.files).forEach((file,index) => data.append('Inspiration ' + (index+1),file));
