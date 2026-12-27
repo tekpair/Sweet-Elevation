@@ -27,7 +27,9 @@
     unlock.textContent = 'Unlocking…';
     error.textContent = '';
     try {
-      const response = await fetch('/custom-orders/catalog.bin', {cache: 'no-store'});
+      if (typeof bakeryTerms === 'undefined' || typeof bakeryHours === 'undefined' ||
+          typeof initInquiryControls !== 'function') throw new Error();
+      const response = await fetch('/custom-orders/catalog.bin?v=5', {cache: 'no-store'});
       if (!response.ok || !window.crypto?.subtle) throw new Error();
       const bytes = await response.arrayBuffer();
       main.innerHTML = await openPreview(bytes, password.value);
@@ -52,22 +54,27 @@
 
   function initPages() {
     const catalog = main.querySelector('#catalog-view');
-    const product = main.querySelector('#cake-view');
+    const products = new Map([
+      ['/custom-orders/custom-cakes/', main.querySelector('#cake-view')],
+      ['/custom-orders/cupcakes/', main.querySelector('#cupcake-view')]
+    ]);
     const dialog = main.querySelector('#cake-dialog');
-    const terms = main.querySelector('#terms-dialog');
+    const terms = bakeryTerms.init(main.querySelector('#quote-form'));
+    const setProduct = initQuote(dialog);
     let catalogScroll = 0;
     history.scrollRestoration = 'manual';
 
     function showPage() {
-      const onCake = location.pathname.startsWith('/custom-orders/custom-cakes/');
+      const product = products.get(location.pathname);
       if (terms.open) terms.close();
       if (dialog.open) dialog.close();
-      catalog.hidden = onCake;
-      product.hidden = !onCake;
-      const view = onCake ? product : catalog;
-      document.title = (onCake ? 'Custom Cakes' : 'Get a Quote') + ' | Sweet Elevation Bakery — Latham, NY';
-      view.querySelector('h1').focus({preventScroll:true});
-      window.scrollTo(0, onCake ? 0 : catalogScroll);
+      catalog.hidden = Boolean(product);
+      for (const view of products.values()) view.hidden = view !== product;
+      if (product) setProduct(product);
+      const heading = (product || catalog).querySelector('h1');
+      document.title = heading.textContent + ' | Sweet Elevation Bakery — Latham, NY';
+      heading.focus({preventScroll:true});
+      window.scrollTo(0, product ? 0 : catalogScroll);
     }
 
     main.addEventListener('click', event => {
@@ -82,34 +89,12 @@
     window.addEventListener('popstate', showPage);
     showPage();
     initCatalog();
-    initQuote(dialog, terms);
   }
 
-  function initQuote(dialog, terms) {
+  function initQuote(dialog) {
     const get = id => document.getElementById(id);
     const form = get('quote-form');
     const body = form.querySelector('.quote-body');
-    const orderTerms = terms.querySelector('.terms-copy');
-    const termsVersion = orderTerms.querySelector('time').dateTime;
-    get('open-terms').addEventListener('click', () => {
-      terms.showModal();
-      orderTerms.scrollTop = 0;
-    });
-    get('close-terms').addEventListener('click', () => terms.close());
-    get('back-to-quote').addEventListener('click', () => terms.close());
-    terms.addEventListener('close', () => {
-      if (dialog.open) get('open-terms').focus({preventScroll:true});
-    });
-    get('save-terms').addEventListener('click', () => {
-      const lines = Array.from(terms.querySelectorAll('.terms-bakery, h2, h3, h4, p, li'),
-        el => (el.tagName === 'LI' ? '• ' : '') + el.textContent);
-      const url = URL.createObjectURL(new Blob([lines.join('\n\n')], {type:'text/plain;charset=utf-8'}));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'Sweet-Elevation-Bakery-Order-Terms-' + termsVersion + '.txt';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-    });
     const submit = get('submit-quote');
     const error = get('quote-error');
     const success = get('quote-success');
@@ -122,6 +107,7 @@
     const dietary = Array.from(form.querySelectorAll('[name="Dietary"]'));
     const [none, gluten, vegan] = dietary;
     let submitting = false;
+    let activeProduct;
 
     const isPickup = () => form.elements.Fulfillment.value === 'Pickup';
     const timeParts = [hour, minute, period];
@@ -298,6 +284,7 @@
     for (const field of [email, phone]) field.addEventListener('blur', () => checkContact(field));
 
     function filling() {
+      if (!get('no-filling')) return;
       const single = Boolean(form.querySelector('[data-unfilled]:checked'));
       const automatic = get('no-filling').querySelector('input');
       get('fillings').hidden = single;
@@ -305,6 +292,23 @@
       get('fillings').querySelectorAll('input').forEach(input => { input.disabled = single; });
       automatic.disabled = !single;
       automatic.checked = single;
+    }
+
+    function updateChoices(group) {
+      const limit = Number(group.dataset.choiceLimit);
+      const inputs = Array.from(group.querySelectorAll('input'));
+      const count = inputs.filter(input => input.checked).length;
+      for (const input of inputs) {
+        input.disabled = !input.checked && count >= limit;
+        input.setCustomValidity('');
+        input.removeAttribute('aria-invalid');
+      }
+      if (!count || count > limit) {
+        const target = inputs.find(input => !input.disabled);
+        target.setCustomValidity('Choose one or two options.');
+      }
+      group.querySelector('.choice-note').textContent = count === limit
+        ? 'Two selected. Uncheck one to choose a different option.' : '';
     }
 
     function updateFiles() {
@@ -326,6 +330,9 @@
 
     form.addEventListener('input', event => {
       error.textContent = '';
+      if (event.target.id === 'decoration') {
+        get('decoration-count').textContent = event.target.value.length.toLocaleString('en-US') + ' / 5,000';
+      }
       event.target.setCustomValidity('');
       event.target.removeAttribute('aria-invalid');
       if (event.target.classList.contains('invalid') && (event.target === phone || event.target === email)) {
@@ -336,13 +343,15 @@
       const field = event.target;
       if (field.name === 'Fulfillment') fulfillment();
       if (field.name === 'Size') filling();
+      const group = field.closest('[data-choice-limit]');
+      if (group) updateChoices(group);
       if (field === files) updateFiles();
       if (field.name === 'Dietary') {
         if (field === none && none.checked) dietary.slice(1).forEach(box => { box.checked = false; });
         if (field !== none && field.checked) none.checked = false;
         if (gluten.checked && vegan.checked) {
           field.checked = false;
-          error.textContent = 'Please choose either gluten-friendly or vegan-friendly for this cake.';
+          error.textContent = 'Please choose either gluten-friendly or vegan-friendly for this order.';
         }
         none.setCustomValidity('');
       }
@@ -359,7 +368,8 @@
         outside ? 'Please choose a time within pickup hours.' : '');
       checkContact(email);
       checkContact(phone);
-      for (const field of form.querySelectorAll('textarea, #customer')) {
+      form.querySelectorAll('[data-choice-limit]').forEach(updateChoices);
+      for (const field of form.querySelectorAll('textarea[required], #customer')) {
         field.setCustomValidity(field.value.trim() ? '' : 'Please complete this field.');
       }
       none.setCustomValidity(dietary.some(box => box.checked) ? '' : 'Choose a dietary option or Not Applicable.');
@@ -389,10 +399,47 @@
       return false;
     }
 
-    get('get-quote').addEventListener('click', () => {
-      date.min = bakeryHours.now().day;
-      dialog.showModal();
-    });
+    function resetQuote() {
+      form.reset();
+      for (const field of form.querySelectorAll('input, textarea, select')) {
+        field.setCustomValidity('');
+        field.classList.remove('invalid');
+        field.removeAttribute('aria-invalid');
+      }
+      get('email-error').textContent = get('phone-error').textContent = error.textContent = '';
+      if (get('decoration-count')) get('decoration-count').textContent = '0 / 5,000';
+      form.querySelectorAll('[data-choice-limit]').forEach(updateChoices);
+      resetPickers();
+      fulfillment();
+      filling();
+      updateFiles();
+      body.scrollTop = 0;
+    }
+
+    function setProduct(view) {
+      if (activeProduct === view) return;
+      activeProduct = view;
+      const kind = view.id === 'cupcake-view' ? 'cupcake' : 'cake';
+      // Install only the active product's questions. A cake's required fields,
+      // uploads and approvals must never be submitted with a cupcake request.
+      get('product-fields').replaceChildren(get(kind + '-choices').content.cloneNode(true));
+      const extras = get(kind + '-extras');
+      get('extra-fields').replaceChildren(...(extras ? [extras.content.cloneNode(true)] : []));
+      const title = view.querySelector('h1');
+      get('quote-title').innerHTML = title.innerHTML;
+      get('quote-subject').defaultValue = title.textContent + ' quote request';
+      get('photo-label').textContent = kind === 'cupcake' ? 'Inspiration Photos' : 'Design Inspirations';
+      form.hidden = false;
+      success.hidden = true;
+      resetQuote();
+    }
+
+    for (const button of main.querySelectorAll('.product-view button[aria-haspopup="dialog"]')) {
+      button.addEventListener('click', () => {
+        date.min = bakeryHours.now().day;
+        dialog.showModal();
+      });
+    }
     get('close-quote').addEventListener('click', () => dialog.close());
     get('quote-done').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
@@ -406,15 +453,18 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (submitting || !validate()) return;
+      const requestedProduct = activeProduct;
       const data = new FormData(form);
+      for (const group of form.querySelectorAll('[data-choice-limit]')) {
+        const name = group.querySelector('input').name;
+        data.set(name, data.getAll(name).join(', '));
+      }
       if (!isPickup() && !bakeryHours.isOpen(date.value, time.value)) {
         data.set('Delivery review', 'Outside store hours — management approval required');
       }
       data.set('Dietary', data.getAll('Dietary').join(', '));
       data.set('Acknowledgment', get('quote-terms').innerText);
-      data.set('Order terms effective date', termsVersion);
-      data.set('Order terms agreement', get('terms-consent').textContent.replace('*', '').trim());
-      data.set('Acceptance submitted at (UTC)', new Date().toISOString());
+      bakeryTerms.record(data);
       // Distinct field names let every image reach the same multipart submission.
       data.delete(files.name);
       Array.from(files.files).forEach((file,index) => data.append('Inspiration ' + (index+1),file));
@@ -428,22 +478,20 @@
           method:'POST', body:data, headers:{Accept:'application/json'}
         });
         const result = await response.json();
+        if (activeProduct !== requestedProduct) return;
         if (!response.ok || result.ok === false || result.errors?.length || result.error) {
           error.textContent = result.errors?.map(item => item.message).filter(Boolean).join(' ') ||
             'We couldn’t send your request. Please review the form and try again.';
           if (files.files.length) error.textContent += ' If the upload failed, remove the photos and try again.';
           return;
         }
-        form.reset();
-        resetPickers();
-        fulfillment();
-        filling();
-        updateFiles();
+        resetQuote();
         form.hidden = true;
         success.hidden = false;
-        if (!dialog.open && !get('cake-view').hidden) dialog.showModal();
+        if (!dialog.open && !activeProduct.hidden) dialog.showModal();
         success.querySelector('h3').focus({preventScroll:true});
       } catch {
+        if (activeProduct !== requestedProduct) return;
         error.textContent = 'We couldn’t confirm your request. Please check your connection and try again.';
       } finally {
         body.inert = false;
@@ -452,6 +500,7 @@
         submit.textContent = 'Submit Quote';
       }
     });
+    return setProduct;
   }
 
 

@@ -52,6 +52,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="/assets/inquiry.css">
+<link rel="stylesheet" href="/assets/order-terms.css?v=1">
 <style>
   :root {
     --cream: #faf3ea;
@@ -1073,11 +1074,6 @@
       <form class="contact-form" id="event-form" action="https://formspree.io/f/xkoewknp" method="POST" autocomplete="off" novalidate>
         <input type="hidden" name="subject" id="form-subject" value="New Weddings &amp; Events Inquiry">
 
-        <div class="form-warning info show" id="scope-reminder">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span><strong>Before you begin:</strong>This form is for wedding and large-scale event inquiries only. Standard custom orders — including one cake, a small cookie order, cupcakes, or cake pops — should be submitted through our <a href="https://www.mycustombakes.com/sweetelevationbakery/products" target="_blank" rel="noopener">regular quote/order forms</a>.</span>
-        </div>
-
         <!-- Progress -->
         <div class="form-progress">
           <div class="progress-step active" data-step="0"><div class="progress-dot">1</div><div class="progress-label">Contact</div></div>
@@ -1562,7 +1558,7 @@
           </label>
           <label class="ack-item">
             <input type="checkbox" data-required>
-            <span>I understand my <strong>event date is only reserved once a deposit is paid</strong>, and that quotes are not confirmed bookings.</span>
+            <span>I understand that a quote alone does not reserve my event date. <strong>The bakery must confirm my booking</strong> after all required approvals, agreements and payments are complete.</span>
           </label>
           <label class="ack-item">
             <input type="checkbox" data-required>
@@ -1572,6 +1568,8 @@
             <input type="checkbox" data-required>
             <span>I understand items are made in a kitchen that <strong>handles allergens</strong> (nuts, dairy, eggs, gluten, soy) and cross-contact is possible.</span>
           </label>
+
+          <div data-order-terms></div>
 
           <div class="step-actions">
             <button type="button" class="btn-back">&larr; Back</button>
@@ -1666,14 +1664,16 @@
     });
   </script>
 
-  <script src="/assets/bakery-hours.js?v=1"></script>
+  <script src="/assets/bakery-hours.js?v=2"></script>
   <script src="/assets/inquiry.js?v=3"></script>
+  <script src="/assets/order-terms.js?v=1"></script>
 
   <!-- Multi-step event form -->
 <script>
   (function() {
     const form = document.getElementById('event-form');
     if (!form) return;
+    bakeryTerms.init(form);
 
     const steps = Array.from(form.querySelectorAll('.form-step'));
     const progress = Array.from(form.querySelectorAll('.progress-step'));
@@ -2072,6 +2072,10 @@ form.querySelectorAll('.btn-back').forEach(function(btn) {
     });
     form.addEventListener('change', function(e) {
       if (e.target.classList) e.target.classList.remove('invalid');
+      if (e.target.type === 'checkbox' && steps[steps.length - 1].contains(e.target) && !isSubmitting) {
+        statusBox.className = 'form-status';
+        statusBox.textContent = '';
+      }
       const customWrap = e.target.closest && e.target.closest('.custom-select, .custom-date');
       if (customWrap) {
         const display = customWrap.querySelector('.select-display, .date-display');
@@ -2177,10 +2181,20 @@ function buildCleanFormData() {
     form.addEventListener('submit', async function(e) {
       e.preventDefault();
       if (isSubmitting) return;
+      // Pressing Enter on an earlier step must not skip the acknowledgments.
+      if (current !== steps.length - 1) {
+        steps[current].querySelector('.btn-next').click();
+        return;
+      }
 
       for (let i = 0; i < steps.length; i++) {
         if (!validateStep(steps[i])) {
-          showStep(i);
+          if (i !== current) {
+            showStep(i);
+          } else {
+            showSubmissionStatus('Please check all acknowledgments, including the order terms and conditions.', 'error');
+            steps[i].querySelector('input.invalid')?.focus({preventScroll:true});
+          }
           return;
         }
       }
@@ -2192,6 +2206,7 @@ function buildCleanFormData() {
 
       if (subjectField) subjectField.value = buildSubjectLine();
       const formData = buildCleanFormData();
+      bakeryTerms.record(formData);
 
       setSubmitting(true);
       showSubmissionStatus('Sending your inquiry…', 'info');

@@ -27,7 +27,9 @@
     unlock.textContent = 'Unlocking…';
     error.textContent = '';
     try {
-      const response = await fetch('./application.bin', {cache: 'no-store'});
+      if (typeof bakeryTerms === 'undefined' || typeof bakeryHours === 'undefined' ||
+          typeof initInquiryControls !== 'function') throw new Error();
+      const response = await fetch('./application.bin?v=3', {cache: 'no-store'});
       if (!response.ok || !window.crypto?.subtle) throw new Error();
       const bytes = await response.arrayBuffer();
       main.innerHTML = await openPreview(bytes, password.value);
@@ -54,7 +56,22 @@
 
   function initApplication() {
     const form = document.getElementById('application');
-    initInquiryControls(form);
+    bakeryTerms.init(form);
+    const start = document.getElementById('start');
+    const signed = document.getElementById('signed');
+    // Account start dates follow business days, not the same-day pickup cutoff.
+    // An application can be signed today even when the bakery is closed.
+    function allowDate(input, day) {
+      const today = bakeryHours.now().day;
+      if (input === signed) return day === today;
+      return day >= today && Boolean(bakeryHours.storeWindow(day));
+    }
+    initInquiryControls(form, bakeryHours.today, allowDate);
+    for (const input of [start, signed]) {
+      const display = input.nextElementSibling;
+      display.setAttribute('aria-describedby', input.getAttribute('aria-describedby'));
+      display.setAttribute('aria-required', String(input.required));
+    }
     form.addEventListener('change', event => {
       const field = event.target;
       field.setCustomValidity('');
@@ -62,6 +79,10 @@
       if (card) card.classList.toggle('is-checked', field.checked);
       const display = field.parentElement.querySelector('.select-display, .date-display');
       if (display) display.removeAttribute('aria-invalid');
+      if (field === start || field === signed) {
+        status.className = 'form-status';
+        status.textContent = '';
+      }
     });
     const steps = [...form.querySelectorAll('.form-step')];
     const progress = form.querySelector('.form-progress');
@@ -127,6 +148,11 @@
         if (field.type === 'tel' && field.value.replace(/\D/g, '').length < 10) {
           field.setCustomValidity('Enter a phone number including the area code.');
         }
+        if ((field === start || field === signed) && field.value && !allowDate(field, field.value)) {
+          field.setCustomValidity(field === start
+            ? 'Choose today or a future business day, Tuesday through Saturday, excluding Christmas Day.'
+            : 'Please select today’s date in New York to sign.');
+        }
         if (field === certificate && field.files.length) {
           const file = field.files[0];
           if (!/\.(pdf|png|jpe?g)$/i.test(file.name) || file.size > 25000000) {
@@ -152,6 +178,10 @@
           if (current !== i) show(i);
           const display = invalid.parentElement.querySelector('.select-display, .date-display');
           if (display) {
+            if (invalid === start || invalid === signed) {
+              status.textContent = invalid.validationMessage;
+              status.className = 'form-status show error';
+            }
             display.classList.add('invalid');
             display.setAttribute('aria-invalid', 'true');
             display.focus();
@@ -168,6 +198,7 @@
       }
 
       const data = new FormData(form);
+      bakeryTerms.record(data);
       if (!certificate.files.length) data.delete(certificate.name);
       const products = data.getAll('Products');
       if (products.length) data.set('Products', products.join(', '));

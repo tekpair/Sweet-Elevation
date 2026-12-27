@@ -38,5 +38,5 @@ const bakeryHours = (() => {
   }
   const pickupInfo = 'Pickup hours are Tuesday–Friday, 8 AM–6 PM, and Saturday, 8 AM–5 PM, Eastern time. We’re closed Sundays, Mondays and Christmas Day.';
   const deliveryInfo = 'Delivery outside store hours or on closed days requires management approval. We’ll let you know whether we can accommodate your request.';
-  return {now, today, pickupWindow, isOpen, pickupInfo, deliveryInfo};
+  return {now, today, storeWindow, pickupWindow, isOpen, pickupInfo, deliveryInfo};
 })();

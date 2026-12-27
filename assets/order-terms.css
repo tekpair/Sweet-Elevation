@@ -1,0 +1,122 @@
+/* Quote form and order terms dialogs */
+.quote-dialog {
+  --serif: 'DM Serif Display', Georgia, serif;
+  color: var(--navy);
+}
+.quote-dialog button:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+.quote-dialog .btn { min-height: 52px; justify-content: center; }
+.quote-head em { color: var(--peach-deep); font-style: italic; }
+.ack-item:has(#accept-terms.invalid) { border-color: #c0392b; }
+.ack-item:has(#accept-terms:checked) { border-color: var(--peach-deep); }
+body:has(.quote-dialog[open]) { overflow: hidden; }
+.quote-dialog {
+  padding: 0;
+  margin: auto;
+  width: min(750px, 94vw);
+  max-width: none;
+  max-height: 92vh;
+  max-height: 92dvh;
+  border: 0;
+  border-radius: 20px;
+  background: var(--cream);
+  box-shadow: 0 24px 80px rgba(31,41,80,.3);
+  overflow: hidden;
+}
+.quote-dialog[open] { display: flex; flex-direction: column; }
+.quote-dialog::backdrop { background: rgba(31,41,80,.63); }
+.quote-head {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 30px;
+  border-bottom: 1px solid var(--line);
+}
+.quote-head h2 { font: 400 34px/1.1 var(--serif); letter-spacing: -.02em; }
+.quote-close {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+  border-radius: 50%;
+  background: var(--cream-deep);
+  border: 0;
+  cursor: pointer;
+}
+.quote-close:hover { background: var(--peach); }
+.quote-body, #quote-success { overflow-y: auto; overscroll-behavior: contain; scroll-padding: 24px; }
+/* Match the inquiry form and gallery scrollbars, including nested pickers. */
+.quote-dialog :is(.quote-body, .select-options, textarea, #quote-error, #quote-success) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--peach-deep) var(--cream);
+}
+@supports selector(::-webkit-scrollbar) {
+  .quote-dialog :is(.quote-body, .select-options, textarea, #quote-error, #quote-success) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .quote-dialog ::-webkit-scrollbar { width: 10px; }
+  .quote-dialog ::-webkit-scrollbar-track { background: var(--cream); }
+  .quote-dialog ::-webkit-scrollbar-thumb {
+    background: var(--peach-deep);
+    border: 2px solid var(--cream);
+    border-radius: 10px;
+  }
+  .quote-dialog ::-webkit-scrollbar-thumb:hover { background: var(--navy-soft); }
+  .quote-dialog ::-webkit-scrollbar-button { display: none; }
+}
+.quote-bottom { padding: 15px 30px; border-top: 1px solid var(--line); flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .quote-dialog[open] { animation: quote-enter .23s ease-out; }
+  @keyframes quote-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+}
+
+#open-terms, #save-terms {
+  display: inline;
+  font: inherit;
+  color: var(--navy);
+  font-weight: 600;
+  background: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#terms-dialog { width: min(710px, 94vw); }
+.quote-close { flex: none; }
+.terms-bakery { font: 600 11px/1.5 'Inter', sans-serif; letter-spacing: .12em; margin-bottom: 4px; }
+.terms-copy {
+  background: var(--cream-deep);
+  padding: 24px clamp(20px, 5vw, 38px) 34px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--navy-soft);
+}
+.terms-copy:focus-visible { outline: 2px solid var(--peach-deep); outline-offset: -3px; }
+.terms-copy .effective, .terms-copy strong { color: var(--navy); }
+.terms-copy h3 { margin-top: 30px; font: 400 25px/1.2 var(--serif); color: var(--navy); }
+.terms-copy h4 { margin-top: 20px; font-size: 15px; color: var(--navy); }
+.terms-copy p, .terms-copy ul { margin-top: 12px; }
+.terms-copy p:first-child { margin-top: 0; }
+.terms-copy ul { padding-left: 24px; }
+.terms-copy li + li { margin-top: 6px; }
+.terms-copy li::marker { color: var(--navy); }
+.terms-copy hr { margin: 32px 0 20px; border: none; border-top: 1px solid var(--peach-deep); }
+.terms-actions { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+#save-terms { min-height: 44px; font-size: 14px; }
+@media(max-width:600px) {
+  #terms-dialog { width: 100%; height: 100dvh; border-radius: 0; }
+  #terms-dialog h2 { font-size: clamp(23px,6.5vw,28px); }
+  .terms-bakery { font-size: 10px; }
+  .terms-copy h3 { font-size: 22px; }
+  .terms-actions .btn { padding: 14px 18px; font-size: 12px; }
+}
+
+@media(max-width:600px) {
+  .quote-head { padding: max(10px,env(safe-area-inset-top)) 18px 10px; }
+  .quote-bottom { padding: 12px 18px max(12px,env(safe-area-inset-bottom)); }
+}
