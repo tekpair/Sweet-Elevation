@@ -29,7 +29,7 @@
     try {
       if (typeof bakeryTerms === 'undefined' || typeof bakeryHours === 'undefined' ||
           typeof initInquiryControls !== 'function') throw new Error();
-      const response = await fetch('/custom-orders/catalog.bin?v=5', {cache: 'no-store'});
+      const response = await fetch('/custom-orders/catalog.bin?v=6', {cache: 'no-store'});
       if (!response.ok || !window.crypto?.subtle) throw new Error();
       const bytes = await response.arrayBuffer();
       main.innerHTML = await openPreview(bytes, password.value);
@@ -112,7 +112,6 @@
     const date = get('date');
     const time = get('time');
     const schedule = get('schedule');
-    const hour = get('hour'), minute = get('minute'), period = get('period');
     const email = get('email'), phone = get('phone');
     const dietary = Array.from(form.querySelectorAll('[name="Dietary"]'));
     const [none, gluten, vegan] = dietary;
@@ -120,105 +119,95 @@
     let activeProduct;
 
     const isPickup = () => form.elements.Fulfillment.value === 'Pickup';
-    const timeParts = [hour, minute, period];
-    for (let h = 1; h <= 12; h++) hour.add(new Option(String(h)));
-    for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, '0')));
-    initInquiryControls(schedule, bakeryHours.today,
-      (_, day) => !isPickup() || Boolean(bakeryHours.pickupWindow(day)));
+    // Every product uses these Eastern time windows. Pickup ends at closing.
+    const windows = [
+      ['08:00', '10:00'], ['10:00', '12:00'], ['12:00', '14:00'], ['14:00', '18:00']
+    ];
+    function clockLabel(clock) {
+      const [hour, minute] = clock.split(':');
+      return (hour % 12 || 12) + (minute === '00' ? '' : ':' + minute) + (hour < 12 ? ' AM' : ' PM');
+    }
+
+    function windowsFor(day, now = bakeryHours.now()) {
+      if (!day || day < now.day) return [];
+      const pickup = isPickup();
+      const hours = bakeryHours.storeWindow(day);
+      if (pickup && !hours) return [];
+      const available = [];
+      for (const [start, end] of windows) {
+        if (day === now.day && start <= now.clock) continue;
+        if (pickup && (start < hours.start || start >= hours.end)) continue;
+        const until = pickup && end > hours.end ? hours.end : end;
+        available.push({
+          start,
+          label: clockLabel(start) + ' – ' + clockLabel(until),
+          review: !pickup && (!hours || start < hours.start || end > hours.end)
+        });
+      }
+      return available;
+    }
+
+    // The shared custom dropdown creates one menu item per option at setup.
+    for (const [start] of windows) time.add(new Option(start, start));
+    initInquiryControls(schedule, bakeryHours.today, (_, day) => windowsFor(day).length > 0);
     const dateDisplay = schedule.querySelector('.date-display');
+    const timeDisplay = time.nextElementSibling;
     dateDisplay.setAttribute('aria-required', 'true');
-
-    function setPart(select, value) {
-      select.value = value;
-      const display = select.nextElementSibling;
-      display.textContent = select.selectedOptions[0].textContent;
-      display.classList.toggle('placeholder', !value);
-      for (const item of display.nextElementSibling.children) {
-        const selected = item.dataset.value === value;
-        item.classList.toggle('active', selected);
-        item.setAttribute('aria-selected', String(selected));
-      }
-    }
-
-    function limitPart(select, enabled, allowed) {
-      const display = select.nextElementSibling;
-      const wrapper = select.parentElement;
-      select.disabled = !enabled;
-      wrapper.classList.toggle('is-disabled', !enabled);
-      display.setAttribute('aria-disabled', String(!enabled));
-      display.tabIndex = enabled ? 0 : -1;
-      const options = new Map(Array.from(select.options, option => [option.value, option]));
-      for (const item of display.nextElementSibling.children) {
-        const unavailable = !enabled || !allowed(item.dataset.value);
-        const option = options.get(item.dataset.value);
-        option.disabled = item.hidden = unavailable;
-        item.setAttribute('aria-disabled', String(unavailable));
-      }
-      if (select.value && (!enabled || !allowed(select.value))) setPart(select, '');
-    }
+    timeDisplay.setAttribute('aria-describedby', 'schedule-help schedule-notice');
 
     function refreshTimes() {
-      const pickup = isPickup();
-      const range = pickup && bakeryHours.pickupWindow(date.value);
-      if (pickup && date.value && !range) {
+      const now = bakeryHours.now();
+      date.min = now.day;
+      const available = windowsFor(date.value, now);
+      const selected = available.find(slot => slot.label === time.value);
+      const notice = get('schedule-notice');
+      notice.textContent = '';
+      if (date.value && !available.length) {
         resetPickers();
-        get('schedule-notice').textContent = 'Please choose an available pickup date.';
+        notice.textContent = 'Please choose a different date with an available time window.';
+      } else if (time.value && !selected) {
+        notice.textContent = 'Please choose a new time window.';
+      } else if (selected?.review) {
+        notice.textContent = 'This delivery window requires management approval.';
       }
-      // The store's pickup window is shorter than 12 hours, so each hour
-      // maps to one AM/PM value. List the available hours in time order.
-      const hours = new Map();
-      if (range) {
-        for (let h = Number(range.start.slice(0, 2)); h <= Number(range.end.slice(0, 2)); h++) {
-          hours.set(String(h % 12 || 12), String(h).padStart(2, '0'));
+
+      time.disabled = !available.length;
+      time.parentElement.classList.toggle('is-disabled', time.disabled);
+      timeDisplay.setAttribute('aria-disabled', String(time.disabled));
+      timeDisplay.tabIndex = time.disabled ? -1 : 0;
+      windows.forEach(([start], index) => {
+        const slot = available.find(item => item.start === start);
+        const option = time.options[index + 1];
+        const item = get('time-list').children[index];
+        option.disabled = item.hidden = !slot;
+        item.setAttribute('aria-disabled', String(!slot));
+        item.classList.toggle('active', !!slot && slot === selected);
+        item.setAttribute('aria-selected', String(!!slot && slot === selected));
+        if (slot) {
+          option.value = item.dataset.value = slot.label;
+          option.textContent = item.textContent = slot.label;
         }
-      }
-      limitPart(hour, !pickup || !!range, h => !pickup || hours.has(h));
-      const list = get('hour-list');
-      const periodOf = h => +h >= 12 ? 'PM' : 'AM';
-      const items = Array.from(list.children);
-      for (const item of items) {
-        const h = item.dataset.value;
-        item.textContent = hours.has(h) ? h + ' ' + periodOf(hours.get(h)) : h;
-      }
-      const order = item => pickup ? Number(hours.get(item.dataset.value) || 24) : +item.dataset.value;
-      items.sort((a, b) => order(a) - order(b));
-      list.append(...items);
-      const selected = hours.get(hour.value);
-      limitPart(minute, !pickup || !!selected, m => {
-        const clock = selected + ':' + m;
-        return !pickup || (clock >= range.start && clock <= range.end);
       });
-      limitPart(period, !pickup || !!selected, p => !pickup || p === periodOf(selected));
-      if (selected) setPart(period, periodOf(selected));
-      syncTime();
+      time.value = selected?.label || '';
+      timeDisplay.textContent = selected?.label || time.options[0].textContent;
+      timeDisplay.classList.toggle('placeholder', !selected);
+      return selected;
     }
 
     function fulfillment() {
       const mode = form.elements.Fulfillment.value;
-      schedule.hidden = !mode;
-      date.disabled = time.disabled = !mode;
-      date.min = bakeryHours.now().day;
-      for (const field of [date, time]) {
-        field.name = mode + ' ' + field.type;
-        get(field.id + '-caption').textContent = field.name;
-      }
+      schedule.hidden = date.disabled = !mode;
+      date.name = get('date-caption').textContent = mode + ' date';
+      time.name = mode + ' time';
+      get('time-caption').textContent = mode + ' time window';
       clearPickerErrors();
       get('schedule-help').textContent = isPickup() ? bakeryHours.pickupInfo :
         'All times are Eastern. ' + bakeryHours.deliveryInfo;
-      const notice = get('schedule-notice');
-      notice.textContent = '';
-      if (isPickup() && time.value && !bakeryHours.isOpen(date.value, time.value)) {
-        for (const part of timeParts) setPart(part, '');
-        notice.textContent = 'Please choose a time during pickup hours.';
-      }
-      if (mode) refreshTimes();
+      refreshTimes();
     }
 
-    function syncTime() {
-      const h = Number(hour.value) % 12 + (period.value === 'PM' ? 12 : 0);
-      time.value = hour.value && minute.value && period.value
-        ? String(h).padStart(2, '0') + ':' + minute.value : '';
-    }
+    // Recheck availability if a customer leaves the form open across a boundary.
+    timeDisplay.addEventListener('click', refreshTimes, true);
 
     // The controls sit inside a scrolling dialog. Reveal the full open picker,
     // and let Escape close that picker before closing the whole dialog.
@@ -253,7 +242,6 @@
 
     schedule.addEventListener('change', () => {
       clearPickerErrors();
-      get('schedule-notice').textContent = '';
       refreshTimes();
       error.textContent = '';
     });
@@ -263,7 +251,6 @@
       date.value = time.value = '';
       dateDisplay.textContent = 'Select a date…';
       dateDisplay.classList.add('placeholder');
-      for (const part of timeParts) setPart(part, '');
     }
 
     function checkContact(field) {
@@ -368,14 +355,7 @@
     });
 
     function validate() {
-      const now = bakeryHours.now();
-      date.min = now.day;
-      const range = isPickup() && bakeryHours.pickupWindow(date.value, now);
-      date.setCustomValidity(isPickup() && date.value && !range ? 'Please choose an available pickup date.' : '');
-      const past = date.value === now.day && time.value && time.value <= now.clock;
-      const outside = range && time.value && (time.value < range.start || time.value > range.end);
-      time.setCustomValidity(past ? 'Please choose a future time in New York.' :
-        outside ? 'Please choose a time within pickup hours.' : '');
+      const selected = refreshTimes();
       checkContact(email);
       checkContact(phone);
       form.querySelectorAll('[data-choice-limit]').forEach(updateChoices);
@@ -385,14 +365,12 @@
       none.setCustomValidity(dietary.some(box => box.checked) ? '' : 'Choose a dietary option or Not Applicable.');
       updateFiles();
       const invalid = form.querySelector(':invalid:not(fieldset)');
-      if (!invalid) return true;
+      if (!invalid) return selected;
       if (schedule.contains(invalid)) {
-        const missing = [hour, minute, period].find(select => !select.value);
-        const display = invalid === date ? dateDisplay : (missing || hour).nextElementSibling;
+        const display = invalid === date ? dateDisplay : timeDisplay;
         display.classList.add('invalid');
         display.setAttribute('aria-invalid', 'true');
-        error.textContent = invalid === date ? (isPickup() ? 'Please choose an available pickup date.' : 'Please choose today or a future date.') :
-          (missing ? (isPickup() ? 'Please choose a pickup hour and minute.' : 'Please select the hour, minute and AM or PM.') : time.validationMessage);
+        error.textContent = invalid === date ? 'Please choose an available date.' : 'Please choose a time window.';
         display.focus({preventScroll:true});
         display.scrollIntoView({block:'center'});
         return false;
@@ -446,7 +424,7 @@
 
     for (const button of main.querySelectorAll('.product-view button[aria-haspopup="dialog"]')) {
       button.addEventListener('click', () => {
-        date.min = bakeryHours.now().day;
+        refreshTimes();
         dialog.showModal();
       });
     }
@@ -462,14 +440,16 @@
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (submitting || !validate()) return;
+      if (submitting) return;
+      const selectedWindow = validate();
+      if (!selectedWindow) return;
       const requestedProduct = activeProduct;
       const data = new FormData(form);
       for (const group of form.querySelectorAll('[data-choice-limit]')) {
         const name = group.querySelector('input').name;
         data.set(name, data.getAll(name).join(', '));
       }
-      if (!isPickup() && !bakeryHours.isOpen(date.value, time.value)) {
+      if (selectedWindow.review) {
         data.set('Delivery review', 'Outside store hours — management approval required');
       }
       data.set('Dietary', data.getAll('Dietary').join(', '));
